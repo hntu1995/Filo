@@ -46,8 +46,8 @@ Go way beyond basic filenames and extensions:
 • Smart Duplicate Catcher: Automatically detect identical duplicate files (like "report (1).pdf") using fast SHA-256 fingerprinting while keeping your original safe.
 • File & Archive Details: Match by Size, Date Last Opened, Hidden/Read-Only flags, Parent Folder, or files inside ZIP archives.
 
-🤖 SMART RULE WIZARD (PLAIN ENGLISH & TIẾNG VIỆT)
-Not sure how to structure conditions? Pick a couple of example files from your folder, type what you want ("Move PDF invoices older than 7 days to Documents/Invoices"), and Filo generates the exact rules and tests them on your real files before saving. Works 100% offline out of the box, with optional Gemini, OpenAI-compatible, or local Ollama AI support.
+🤖 BYOK SMART RULE WIZARD (PLAIN ENGLISH & TIẾNG VIỆT)
+Not sure how to structure conditions? Pick a couple of example files from your folder, type what you want ("Move PDF invoices older than 7 days to Documents/Invoices"), and Filo generates the exact rules and tests them on your real files before saving. Works 100% offline out of the box with zero subscriptions — or Bring Your Own Key (BYOK) for free Google Gemini, OpenAI-compatible APIs, or local Ollama.
 
 🛡️ SAFE BY DESIGN — PREVIEW & 1-CLICK UNDO
 • Dry-Run Preview: See every file match and destination path before moving or renaming anything.
@@ -83,8 +83,8 @@ Filo là trình sắp xếp tệp tự động trực quan, chạy hoàn toàn t
 • Phát hiện tệp trùng lặp (SHA-256): Tự động gom các bản sao trùng nội dung (như "baocao (1).pdf") mà vẫn giữ nguyên tệp gốc an toàn.
 • Chi tiết hệ thống & Tệp nén: Lọc theo Ngày mở gần nhất, Tệp ẩn, Chỉ đọc, Thư mục cha hoặc danh sách tệp bên trong file ZIP.
 
-🤖 TRỢ LÝ TẠO QUY TẮC BẰNG TIẾNG VIỆT & TIẾNG ANH
-Chọn vài tệp mẫu và nhập yêu cầu tự nhiên (ví dụ: "Di chuyển tệp PDF cũ hơn 7 ngày vào TaiLieu"), Filo tự phân tích mẫu và kiểm thử thực tế trước khi lưu. Hoạt động ngoại tuyến 100% ngay lập tức, đồng thời hỗ trợ tùy chọn kết nối Gemini, OpenAI hoặc Ollama cục bộ.
+🤖 TRỢ LÝ TẠO QUY TẮC BẰNG TIẾNG VIỆT & TIẾNG ANH (BYOK — KHÔNG PHÍ THUÊ BAO)
+Chọn vài tệp mẫu và nhập yêu cầu tự nhiên (ví dụ: "Di chuyển tệp PDF cũ hơn 7 ngày vào TaiLieu"), Filo tự phân tích mẫu và kiểm thử thực tế trước khi lưu. Hoạt động ngoại tuyến 100% ngay lập tức hoàn toàn miễn phí — hoặc tự gắn API Key cá nhân (BYOK) với Google Gemini, OpenAI hay Ollama cục bộ mà không mất bất kỳ khoản phí thuê bao nào.
 
 🛡️ AN TOÀN TUYỆT ĐỐI — CHẠY THỬ & HOÀN TÁC 1 CHẠM
 • Chạy Thử (Dry-Run): Xem trước chính xác tệp nào khớp và đường dẫn đích trước khi áp dụng.
@@ -105,7 +105,7 @@ Chọn vài tệp mẫu và nhập yêu cầu tự nhiên (ví dụ: "Di chuyể
 1. Visual drag-and-drop IF/THEN rule builder with nested ALL / ANY / NONE logic
 2. 39 file & rich metadata attributes (NTFS Download Domain, EXIF, PDF/Office, Audio ID3, Video 4K/Codec, SHA-256)
 3. Automatic exact duplicate file detection keeping the earliest original safe
-4. Smart Rule Wizard supporting plain English & Vietnamese prompts (100% offline + optional AI)
+4. Smart Rule Wizard supporting English & Vietnamese (100% offline + BYOK Gemini / OpenAI / Ollama — zero subscription)
 5. Safe Dry-Run Preview and live single-file Pass/Fail rule tester
 6. Built-in SQLite Activity & 1-click Undo History log
 7. Browser download protection (.crdownload / .part / .tmp ignore + stability delay)

@@ -7,16 +7,17 @@
 ### Your Windows folders, organized automatically.
 
 **Stop sorting messy `Downloads` and `Desktop` folders by hand.**  
-**Filo** is a free, open-source, Hazel-inspired background file organizer built natively for Windows with **Rust + Tauri v2** — delivering instant automation in a **3.8 MB installer**, zero cloud lock-in, and one-click SQLite Undo.
+**Filo** is a free, open-source, Hazel-inspired background file organizer built natively for Windows with **Rust + Tauri v2** — delivering instant automation in a **3.8 MB installer**, **100% offline rule generation + BYOK (Bring Your Own Key) AI with zero subscriptions**, and one-click SQLite Undo.
 
 [![Windows 10/11](https://img.shields.io/badge/Windows-10%20%2F%2011%20(x64)-0078D4?logo=windows)](https://github.com/hntu1995/Filo/releases)
 [![Built with Rust](https://img.shields.io/badge/Engine-Rust%20%2B%20Tauri%20v2-orange?logo=rust)](src-tauri/Cargo.toml)
 [![React 19](https://img.shields.io/badge/UI-React%2019%20%2B%20TypeScript-61DAFB?logo=react)](package.json)
+[![AI BYOK](https://img.shields.io/badge/AI-BYOK%20(Gemini%20%7C%20OpenAI%20%7C%20Ollama)-8b5cf6)](https://github.com/hntu1995/Filo#byok-ai--google-gemini-setup-guide)
 [![License: MIT](https://img.shields.io/badge/License-MIT-10b981.svg)](LICENSE)
 [![CI](https://github.com/hntu1995/Filo/actions/workflows/ci.yml/badge.svg)](https://github.com/hntu1995/Filo/actions/workflows/ci.yml)
 [![Release](https://github.com/hntu1995/Filo/actions/workflows/release.yml/badge.svg)](https://github.com/hntu1995/Filo/releases)
 
-**[Download Installer](https://github.com/hntu1995/Filo/releases)** · **[Why Filo vs. Alternatives](#how-filo-compares)** · **[Automation Recipes](#real-world-automation-recipes)** · **[Microsoft Store Listing](docs/STORE_LISTING.md)** · **[Privacy](PRIVACY.md)**
+**[Download Installer](https://github.com/hntu1995/Filo/releases)** · **[Why Filo vs. Alternatives](#how-filo-compares)** · **[Gemini BYOK Setup](#byok-ai--google-gemini-setup-guide)** · **[Automation Recipes](#real-world-automation-recipes)** · **[Microsoft Store Listing](docs/STORE_LISTING.md)** · **[Privacy](PRIVACY.md)**
 
 *Full bilingual UI & plain-language rule generator: **English** & **Tiếng Việt** (`EN` / `VI` instant toggle)*
 
@@ -49,7 +50,7 @@ Traditional desktop organizers force a tradeoff between macOS-only polish (**Haz
 | **NTFS Download Source (`Zone.Identifier`)** | **Yes (`{source_domain}`, URL)** | macOS `kMDItemWhereFroms` | No | No |
 | **PDF / DOCX / EXIF / ID3 / Video Metadata** | **Yes (39 fields, pure Rust)** | Spotlight + plugins | PDF/Text layers | No |
 | **Exact Duplicate Detection (`SHA-256`)** | **Yes (size-bucketed hash)** | No | No | No |
-| **Sample-File + Plain-Language / AI Wizard** | **Yes (EN & VI, Offline + AI)** | No | No | No |
+| **Sample-File + Plain-Language / AI Wizard** | **Yes (EN & VI, Offline + BYOK AI — $0 subscription)** | No | No | No |
 | **Dry-Run Preview & 1-Click Undo Log** | **Yes (SQLite Undo)** | Rule Preview only | Log only | No |
 | **Themes & Color-Tagged Rules** | **4 Themes × 6 Accents** | System light/dark | Classic Windows | Minimal |
 
@@ -105,6 +106,42 @@ flowchart LR
     D --> E["Safe Executor (Move, Copy, Rename, ZIP, Recycle Bin, Cmd)"]
     E --> F["SQLite Activity & 1-Click Undo Log"]
 ```
+
+---
+
+## BYOK AI & Google Gemini Setup Guide
+
+Filo is strictly **BYOK (Bring Your Own Key)** — there are **no subscriptions, no accounts, and no Filo proxy servers**.
+
+- **Zero key required to start:** The built-in plain-English / Tiếng Việt compiler works **100% offline** out of the box.
+- **Direct connection & local key storage:** When you plug in your own API key, it stays strictly on your own PC inside `%APPDATA%\Filo\rules.json` and calls your chosen provider directly — only when you click **Generate** inside the Smart Rule Wizard.
+- **Built-in resilience & safety:** Filo automatically prioritizes fast **Flash-Lite** Gemini models for free-tier speed, falls back cleanly if a model returns HTTP `503` overload, and forces manual confirmation (`confirmed: false`) before any AI-generated rule can permanently delete files.
+
+### Setup Google Gemini API Key (Free Tier — 2 Minutes)
+
+1. **Get a free Gemini API key**
+   - Go to **[Google AI Studio (`aistudio.google.com/apikey`)](https://aistudio.google.com/apikey)** and sign in with your Google account.
+   - Click **Create API key** and copy your key (starts with `AIza...`). *(Google AI Studio offers a generous free tier for personal API usage — see current rate limits on Google AI Studio).*
+2. **Open Filo Settings**
+   - Click the **Settings (gear)** icon in the top-right corner of Filo and scroll to **AI Rule Generation (Optional)**.
+3. **Select `Google Gemini` & Paste Your Key**
+   - Set **Provider** to **`Google Gemini`**.
+   - Paste your key into **API Key**.
+4. **Pick Your Model & Save**
+   - Filo automatically queries your key's available `generateContent` models into the **Model** dropdown (click the **`↻` refresh** button anytime to reload).
+   - **Recommended:** Keep a **`gemini-*-flash-lite`** model selected (listed first automatically — fast response times and friendly free-tier quotas).
+   - Click **Save Settings**.
+5. **Generate & Verify Rules from Real Files**
+   - Click **Describe Rule** (`Tạo Bằng Lời` in Vietnamese), optionally select a few sample files so Filo extracts their extensions/metadata, type a complex or multi-rule prompt (in **English or Tiếng Việt**), and inspect the **Sample & Folder Dry-Run verification** before adding the rule.
+
+### Supported BYOK Providers
+
+| Provider | API Key Needed? | How It Works |
+|---|---|---|
+| **Offline Built-in Only** *(Default)* | No | Instant local English & Vietnamese rule compiler |
+| **Google Gemini** | Free / Paid BYOK (`AIza...`) | Auto-loads live models, prioritizes `Flash-Lite`, auto-fallback on 503 spikes |
+| **OpenAI-Compatible API** | Yes (`sk-...`) | Works with OpenAI, OpenRouter, Groq, DeepSeek, or LM Studio via custom Base URL |
+| **Local Ollama** | No | Connects to `http://localhost:11434` — runs 100% locally on your own GPU/CPU |
 
 ---
 
