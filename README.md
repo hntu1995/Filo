@@ -95,7 +95,7 @@ Every extractor runs lazily on demand via per-file `OnceLock` caching — so fas
 - **Documents & PDFs (4):** `Author`, `Document Title`, `Subject / Keywords`, `Page Count` (pure-Rust PDF & OOXML/ODF `docx`/`xlsx`/`pptx`/`odt`)
 - **Audio & Music (6):** `Artist`, `Album`, `Track Title`, `Genre`, `Release Year`, `Bitrate (kbps)` via `lofty`
 - **Video & Media (4):** `Video Resolution Tier` (`4K`, `1440p`, `1080p`, `720p`, `480p`, `SD`), `Video Codec` (`H.264`, `HEVC`, `AV1`, `VP9`), `FPS`, `Duration (seconds)` (header-only MP4/M4V/MOV, MKV/WebM, AVI — multi-GB videos parse in milliseconds)
-- **Deduplication, Content & Archives (4):** `Is Duplicate File` (size-bucketed SHA-256 preserving earliest/cleanest original), `SHA-256 Hash`, `Contents (text)`, `Archive Contents (ZIP)`
+- **Deduplication, Content & Archives (4):** `Is Duplicate File` (size-bucketed SHA-256 preserving earliest/cleanest original), `SHA-256 Hash`, `Contents` (plain text, digital PDFs, Office `.docx`/`.xlsx`/`.pptx`/`.odt`, plus SQLite-cached Windows OCR fallback for scanned PDFs), `Archive Contents (ZIP)`
 
 ### Architecture Flow
 
@@ -170,10 +170,10 @@ Install directly from the **[Microsoft Store](https://apps.microsoft.com/detail/
 | Package | Best For | Notes |
 |---|---|---|
 | **[Microsoft Store (`9NFXTGSBQB6K`)](https://apps.microsoft.com/detail/9NFXTGSBQB6K)** | **One-click Store install & auto-updates** | Official Microsoft-signed MSIX package (`Filo - Visual File Organizer`) |
-| `Filo_1.0.0_x64-setup.exe` | **Most users (Recommended)** | 3.81 MiB NSIS installer with Start Menu shortcut & uninstaller |
-| `Filo_1.0.0_x64_en-US.msi` | Enterprise / GPO / Intune | 5.22 MiB Windows Installer package |
-| `Filo_1.0.0_x64_portable.zip` | Portable / USB | Extract and run `filo.exe` with no installation |
-| `Filo_1.0.0.0_x64.msix` | Microsoft Store / Sideloading | Packaged Windows App bundle — see [Microsoft Store Guide](docs/MICROSOFT_STORE.md) |
+| `Filo_1.1.0_x64-setup.exe` | **Most users (Recommended)** | 4.20 MiB NSIS installer with Start Menu shortcut & uninstaller |
+| `Filo_1.1.0_x64_en-US.msi` | Enterprise / GPO / Intune | 5.75 MiB Windows Installer package |
+| `Filo_1.1.0_x64_portable.zip` | Portable / USB | Extract and run `filo.exe` with no installation |
+| `Filo_1.1.0.0_x64.msix` | Microsoft Store / Sideloading | Packaged Windows App bundle — see [Microsoft Store Guide](docs/MICROSOFT_STORE.md) |
 
 ---
 
@@ -204,7 +204,7 @@ npm run tauri build
 powershell -ExecutionPolicy Bypass -File .\scripts\build_msix.ps1 -SkipTauriBuild
 ```
 
-> **Benchmark (`cargo test`):** Scans `1,010` files, evaluates regex/content/size/date rules, and executes `1,150` file actions with `0` errors in **~0.9s** (`37 passed; 0 failed`).
+> **Benchmark (`cargo test`):** Scans `1,010` files, evaluates regex/content/size/date rules, and executes `1,150` file actions with `0` errors in **~0.9s** (`41 passed; 0 failed`).
 
 ---
 

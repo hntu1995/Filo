@@ -2,6 +2,20 @@
 
 All notable changes to **Filo** are documented here.
 
+## [1.1.0] — 2026-12-12
+
+### Added
+- **PDF & Office Document Content Conditions (`Contents` field)**
+  - Pure-Rust text extraction for digital `.pdf` files via `pdf-extract` (supports `contains`, `doesNotContain`, and `matchesRegex` with `{match:1}` capture groups).
+  - Direct XML text extraction for `.docx`, `.xlsx`, `.pptx`, and `.odt`/`.ods`/`.odp` documents.
+  - Built-in offline **Windows OCR fallback** (`Windows.Data.Pdf` + `Windows.Media.Ocr`) for scanned / image-only PDFs, capped to a configurable page limit (default 3 pages).
+  - Persistent SQLite `extracted_text_cache` keyed by `(path, size, mtime)` so scanned PDFs are OCR'd only once across folder sweeps.
+  - **Settings → Document & PDF Content Scanning**: toggles for enabling Windows OCR, max OCR pages (`1–20`), and max content scan size (`MB`) in English and Vietnamese.
+  - Smart Rule Wizard sample analyzer now populates `text_preview` from PDF and Office samples.
+- **Microsoft Store & Documentation**
+  - Configured official Microsoft Store Partner Center Product Identity (`hntu1995.Filo-VisualFileOrganizer`, Store ID `9NFXTGSBQB6K`) and added Store badge/links in `README.md`.
+  - Emphasized zero-subscription BYOK AI design and added a step-by-step Google Gemini API setup guide.
+
 ## [1.0.0] — 2026-12-12
 
 ### Added

@@ -1,6 +1,6 @@
 [package]
 name = "filo"
-version = "1.0.0"
+version = "1.1.0"
 description = "Filo — Visual File Organizer for Windows"
 authors = ["Filo"]
 edition = "2021"
