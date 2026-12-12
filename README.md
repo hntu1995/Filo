@@ -10,6 +10,7 @@
 **Filo** is a free, open-source, Hazel-inspired background file organizer built natively for Windows with **Rust + Tauri v2** — delivering instant automation in a **3.8 MB installer**, **100% offline rule generation + BYOK (Bring Your Own Key) AI with zero subscriptions**, and one-click SQLite Undo.
 
 [![Windows 10/11](https://img.shields.io/badge/Windows-10%20%2F%2011%20(x64)-0078D4?logo=windows)](https://github.com/hntu1995/Filo/releases)
+[![Microsoft Store](https://img.shields.io/badge/Microsoft%20Store-Get%20it%20from%20Microsoft-0078D4?logo=microsoft)](https://apps.microsoft.com/detail/9NFXTGSBQB6K)
 [![Built with Rust](https://img.shields.io/badge/Engine-Rust%20%2B%20Tauri%20v2-orange?logo=rust)](src-tauri/Cargo.toml)
 [![React 19](https://img.shields.io/badge/UI-React%2019%20%2B%20TypeScript-61DAFB?logo=react)](package.json)
 [![AI BYOK](https://img.shields.io/badge/AI-BYOK%20(Gemini%20%7C%20OpenAI%20%7C%20Ollama)-8b5cf6)](https://github.com/hntu1995/Filo#byok-ai--google-gemini-setup-guide)
@@ -17,7 +18,7 @@
 [![CI](https://github.com/hntu1995/Filo/actions/workflows/ci.yml/badge.svg)](https://github.com/hntu1995/Filo/actions/workflows/ci.yml)
 [![Release](https://github.com/hntu1995/Filo/actions/workflows/release.yml/badge.svg)](https://github.com/hntu1995/Filo/releases)
 
-**[Download Installer](https://github.com/hntu1995/Filo/releases)** · **[Why Filo vs. Alternatives](#how-filo-compares)** · **[Gemini BYOK Setup](#byok-ai--google-gemini-setup-guide)** · **[Automation Recipes](#real-world-automation-recipes)** · **[Microsoft Store Listing](docs/STORE_LISTING.md)** · **[Privacy](PRIVACY.md)**
+**[Download Installer](https://github.com/hntu1995/Filo/releases)** · **[Why Filo vs. Alternatives](#how-filo-compares)** · **[Gemini BYOK Setup](#byok-ai--google-gemini-setup-guide)** · **[Automation Recipes](#real-world-automation-recipes)** · **[Microsoft Store](https://apps.microsoft.com/detail/9NFXTGSBQB6K)** · **[Privacy](PRIVACY.md)**
 
 *Full bilingual UI & plain-language rule generator: **English** & **Tiếng Việt** (`EN` / `VI` instant toggle)*
 
@@ -164,10 +165,11 @@ Filo is strictly **BYOK (Bring Your Own Key)** — there are **no subscriptions,
 
 ## Installation (Windows 10 / 11 x64)
 
-Download any ready-to-run build from **[GitHub Releases](https://github.com/hntu1995/Filo/releases)**:
+Install directly from the **[Microsoft Store](https://apps.microsoft.com/detail/9NFXTGSBQB6K)** (auto-updates & Microsoft-signed MSIX) or download any ready-to-run build from **[GitHub Releases](https://github.com/hntu1995/Filo/releases)**:
 
 | Package | Best For | Notes |
 |---|---|---|
+| **[Microsoft Store (`9NFXTGSBQB6K`)](https://apps.microsoft.com/detail/9NFXTGSBQB6K)** | **One-click Store install & auto-updates** | Official Microsoft-signed MSIX package (`Filo - Visual File Organizer`) |
 | `Filo_1.0.0_x64-setup.exe` | **Most users (Recommended)** | 3.81 MiB NSIS installer with Start Menu shortcut & uninstaller |
 | `Filo_1.0.0_x64_en-US.msi` | Enterprise / GPO / Intune | 5.22 MiB Windows Installer package |
 | `Filo_1.0.0_x64_portable.zip` | Portable / USB | Extract and run `filo.exe` with no installation |
@@ -208,6 +210,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\build_msix.ps1 -SkipTauriBuil
 
 ## Microsoft Store & Privacy
 
+- **[Microsoft Store — Filo - Visual File Organizer (`9NFXTGSBQB6K`)](https://apps.microsoft.com/detail/9NFXTGSBQB6K)** (`ms-windows-store://pdp/?productid=9NFXTGSBQB6K`)
 - Ready-to-paste **English & Vietnamese Microsoft Store listing copy, feature bullets, keywords, and screenshot plan**: **[docs/STORE_LISTING.md](docs/STORE_LISTING.md)**
 - **Partner Center packaging & certification walkthrough**: **[docs/MICROSOFT_STORE.md](docs/MICROSOFT_STORE.md)**
 - **100% Local-First Privacy**: Zero telemetry or tracking; all configs and SQLite undo logs stay in `%APPDATA%\Filo`. See **[PRIVACY.md](PRIVACY.md)**.
