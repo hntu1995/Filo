@@ -23,6 +23,7 @@ use crate::watcher::{spawn_watcher, RuntimeStats};
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let storage = Arc::new(Storage::open_default().expect("Failed to initialize Filo storage"));
+    crate::engine::text_extract::set_text_cache(Arc::clone(&storage));
     let initial_config = storage.load_config().unwrap_or_default();
     let config = Arc::new(Mutex::new(initial_config));
     let stats = Arc::new(Mutex::new(RuntimeStats::default()));

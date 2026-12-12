@@ -65,6 +65,10 @@ fn default_language() -> String {
     "en".into()
 }
 
+fn default_pdf_ocr_max_pages() -> u32 {
+    3
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AppSettings {
@@ -84,6 +88,10 @@ pub struct AppSettings {
     pub accent: String,
     #[serde(default = "default_language")]
     pub language: String,
+    #[serde(default = "default_true")]
+    pub enable_pdf_ocr: bool,
+    #[serde(default = "default_pdf_ocr_max_pages")]
+    pub pdf_ocr_max_pages: u32,
 }
 
 impl Default for AppSettings {
@@ -107,6 +115,8 @@ impl Default for AppSettings {
             theme: default_theme(),
             accent: default_accent(),
             language: default_language(),
+            enable_pdf_ocr: true,
+            pdf_ocr_max_pages: default_pdf_ocr_max_pages(),
         }
     }
 }

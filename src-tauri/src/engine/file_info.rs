@@ -9,6 +9,7 @@ use crate::engine::metadata::{
     extract_image_metadata, extract_video_metadata, extract_zone_metadata, AudioMetadata,
     DocumentMetadata, ImageMetadata, MetadataCache, VideoMetadata, ZoneMetadata,
 };
+use crate::engine::text_extract::{extract_file_content, ExtractedContent};
 use crate::models::{AppSettings, FileKind};
 
 #[derive(Debug, Clone)]
@@ -237,6 +238,26 @@ impl FileInfo {
                 }
             })
             .as_deref()
+    }
+
+    pub fn extracted_content(&self, settings: &AppSettings) -> &ExtractedContent {
+        self.meta_cache.extracted_text.get_or_init(|| {
+            if self.is_dir {
+                ExtractedContent {
+                    text: None,
+                    source: "folder",
+                    skipped_reason: Some("Cannot read contents of a folder".to_string()),
+                }
+            } else {
+                extract_file_content(
+                    &self.path,
+                    &self.extension,
+                    self.size_bytes,
+                    self.modified_at,
+                    settings,
+                )
+            }
+        })
     }
 }
 

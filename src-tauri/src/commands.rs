@@ -460,10 +460,18 @@ pub fn reveal_in_explorer(path: String) -> Result<(), String> {
 pub async fn analyze_sample_files(
     folder_path: String,
     file_paths: Vec<String>,
+    state: State<'_, AppState>,
 ) -> Result<SampleFilesSummary, String> {
-    tauri::async_runtime::spawn_blocking(move || run_sample_analysis(&folder_path, &file_paths))
-        .await
-        .map_err(|e| format!("Failed to analyze sample files: {}", e))
+    let settings = state
+        .config
+        .lock()
+        .map(|c| c.settings.clone())
+        .map_err(|_| "Config mutex poisoned".to_string())?;
+    tauri::async_runtime::spawn_blocking(move || {
+        run_sample_analysis(&folder_path, &file_paths, &settings)
+    })
+    .await
+    .map_err(|e| format!("Failed to analyze sample files: {}", e))
 }
 
 #[tauri::command]
@@ -503,6 +511,7 @@ pub async fn generate_rules_from_text(
             Some(run_sample_analysis(
                 folder_path.as_deref().unwrap_or(""),
                 &sample_list,
+                &cfg.settings,
             ))
         } else {
             None

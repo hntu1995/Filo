@@ -61,6 +61,16 @@ impl Storage {
                 first_seen_at TEXT NOT NULL,
                 PRIMARY KEY (folder_id, file_path)
             );
+            CREATE TABLE IF NOT EXISTS extracted_text_cache (
+                path_key TEXT PRIMARY KEY,
+                size_bytes INTEGER NOT NULL,
+                modified_ns INTEGER NOT NULL,
+                ocr_used INTEGER NOT NULL DEFAULT 0,
+                ocr_max_pages INTEGER NOT NULL DEFAULT 0,
+                text_content TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_extracted_text_updated ON extracted_text_cache(updated_at DESC);
             ",
         )
         .map_err(|e| format!("Failed to initialize SQLite schema: {}", e))?;
@@ -397,6 +407,99 @@ impl Storage {
 
         Ok(undo_record)
     }
+
+    pub fn get_cached_text(
+        &self,
+        path: &Path,
+        size_bytes: u64,
+        modified_ns: i64,
+        allow_ocr: bool,
+        ocr_max_pages: u32,
+    ) -> Option<(String, bool)> {
+        let key = normalize_path_key(path);
+        let conn = self.conn.lock().ok()?;
+        let row: (i64, i64, i64, i64, String) = conn
+            .query_row(
+                "SELECT size_bytes, modified_ns, ocr_used, ocr_max_pages, text_content
+                 FROM extracted_text_cache
+                 WHERE path_key = ?1",
+                params![key],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)),
+            )
+            .ok()?;
+
+        let (stored_size, stored_mod, ocr_used_i, stored_max_pages, text) = row;
+        if stored_size != size_bytes as i64 || stored_mod != modified_ns {
+            return None;
+        }
+        // If previously cached without OCR and empty, re-try once OCR is enabled
+        if ocr_used_i == 0 && text.trim().is_empty() && allow_ocr {
+            return None;
+        }
+        // If user raised the OCR page cap and previous OCR ran at a lower limit, re-run
+        if ocr_used_i != 0 && allow_ocr && stored_max_pages < ocr_max_pages as i64 {
+            return None;
+        }
+        Some((text, ocr_used_i != 0))
+    }
+
+    pub fn put_cached_text(
+        &self,
+        path: &Path,
+        size_bytes: u64,
+        modified_ns: i64,
+        ocr_used: bool,
+        ocr_max_pages: u32,
+        text: &str,
+    ) {
+        let key = normalize_path_key(path);
+        let capped = truncate_utf8_bytes(text, 512 * 1024);
+        let now_str = Utc::now().to_rfc3339();
+
+        let Ok(conn) = self.conn.lock() else {
+            return;
+        };
+        let _ = conn.execute(
+            "INSERT OR REPLACE INTO extracted_text_cache
+             (path_key, size_bytes, modified_ns, ocr_used, ocr_max_pages, text_content, updated_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+            params![
+                key,
+                size_bytes as i64,
+                modified_ns,
+                if ocr_used { 1i64 } else { 0i64 },
+                ocr_max_pages as i64,
+                capped,
+                now_str,
+            ],
+        );
+
+        let count: i64 = conn
+            .query_row("SELECT COUNT(*) FROM extracted_text_cache", [], |r| r.get(0))
+            .unwrap_or(0);
+        if count > 5000 {
+            let _ = conn.execute(
+                "DELETE FROM extracted_text_cache
+                 WHERE path_key NOT IN (
+                     SELECT path_key FROM extracted_text_cache
+                     ORDER BY updated_at DESC
+                     LIMIT 4500
+                 )",
+                [],
+            );
+        }
+    }
+}
+
+fn truncate_utf8_bytes(s: &str, max_bytes: usize) -> &str {
+    if s.len() <= max_bytes {
+        return s;
+    }
+    let mut end = max_bytes;
+    while end > 0 && !s.is_char_boundary(end) {
+        end -= 1;
+    }
+    &s[..end]
 }
 
 fn normalize_path_key(path: &Path) -> String {
@@ -466,5 +569,32 @@ mod tests {
         assert_eq!(batch.get(&p1), Some(&first));
         assert!(batch.contains_key(&p2));
         assert!(store.get_added_at_readonly("f1", &p2).is_some());
+    }
+
+    #[test]
+    fn extracted_text_cache_hits_and_invalidates_correctly() {
+        let dir = tempdir().unwrap();
+        let store = Storage::open_in_dir(dir.path().to_path_buf()).unwrap();
+        let pdf = dir.path().join("invoice.pdf");
+
+        store.put_cached_text(&pdf, 1024, 1000, false, 0, "");
+        // Non-OCR empty entry should miss when allow_ocr = true
+        assert!(store.get_cached_text(&pdf, 1024, 1000, true, 3).is_none());
+        // Non-OCR empty entry should hit when allow_ocr = false
+        assert_eq!(
+            store.get_cached_text(&pdf, 1024, 1000, false, 3),
+            Some((String::new(), false))
+        );
+
+        store.put_cached_text(&pdf, 1024, 1000, true, 3, "Invoice #42");
+        assert_eq!(
+            store.get_cached_text(&pdf, 1024, 1000, true, 3),
+            Some(("Invoice #42".to_string(), true))
+        );
+        // Raising page cap invalidates previous OCR cache
+        assert!(store.get_cached_text(&pdf, 1024, 1000, true, 5).is_none());
+        // Size or mtime change invalidates cache
+        assert!(store.get_cached_text(&pdf, 2048, 1000, true, 3).is_none());
+        assert!(store.get_cached_text(&pdf, 1024, 2000, true, 3).is_none());
     }
 }

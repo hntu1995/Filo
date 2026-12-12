@@ -11,6 +11,7 @@ use sha2::{Digest, Sha256};
 use zip::ZipArchive;
 
 use crate::engine::file_info::FileInfo;
+use crate::engine::text_extract::ExtractedContent;
 use crate::models::{ConditionField, ConditionNode, Rule};
 
 #[derive(Debug, Clone, Default)]
@@ -68,6 +69,7 @@ pub struct MetadataCache {
     pub video: OnceLock<VideoMetadata>,
     pub sha256: OnceLock<Option<String>>,
     pub archive_entries: OnceLock<Option<String>>,
+    pub extracted_text: OnceLock<ExtractedContent>,
 }
 
 pub fn extract_zone_metadata(path: &Path) -> ZoneMetadata {

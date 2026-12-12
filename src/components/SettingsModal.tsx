@@ -35,6 +35,8 @@ export function SettingsModal({
     theme: settings.theme ?? 'midnight',
     accent: settings.accent ?? 'indigo',
     language: settings.language ?? 'en',
+    enablePdfOcr: settings.enablePdfOcr ?? true,
+    pdfOcrMaxPages: settings.pdfOcrMaxPages ?? 3,
   });
   const [ignoredExtText, setIgnoredExtText] = useState(
     settings.ignoredExtensions.join(', ')
@@ -208,6 +210,64 @@ export function SettingsModal({
               value={ignoredExtText}
               onChange={(e) => setIgnoredExtText(e.target.value)}
             />
+          </div>
+
+          <div
+            style={{
+              borderTop: '1px solid var(--border)',
+              paddingTop: 12,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 10,
+            }}
+          >
+            <span className="form-label">{t('settings.pdfOcrSection')}</span>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
+              <input
+                type="checkbox"
+                checked={draft.enablePdfOcr ?? true}
+                onChange={(e) =>
+                  setDraft({ ...draft, enablePdfOcr: e.target.checked })
+                }
+              />
+              <span>{t('settings.pdfOcrEnable')}</span>
+            </label>
+            <div className="form-grid">
+              <div className="form-field">
+                <span className="form-label">{t('settings.pdfOcrMaxPages')}</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={20}
+                  className="input"
+                  disabled={!(draft.enablePdfOcr ?? true)}
+                  value={draft.pdfOcrMaxPages ?? 3}
+                  onChange={(e) =>
+                    setDraft({
+                      ...draft,
+                      pdfOcrMaxPages: Math.min(20, Math.max(1, Number(e.target.value) || 3)),
+                    })
+                  }
+                />
+              </div>
+              <div className="form-field">
+                <span className="form-label">{t('settings.maxScanMb')}</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={200}
+                  className="input"
+                  value={Math.max(1, Math.round(draft.maxContentScanBytes / (1024 * 1024)))}
+                  onChange={(e) => {
+                    const mb = Math.min(200, Math.max(1, Number(e.target.value) || 5));
+                    setDraft({ ...draft, maxContentScanBytes: mb * 1024 * 1024 });
+                  }}
+                />
+              </div>
+            </div>
+            <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
+              {t('settings.pdfOcrHint')}
+            </div>
           </div>
 
           <div

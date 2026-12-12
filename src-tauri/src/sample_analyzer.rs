@@ -1,7 +1,5 @@
 use std::collections::{HashMap, HashSet};
-use std::fs::File;
-use std::io::Read;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use crate::engine::executor::evaluate_folder_rules_for_file;
 use crate::engine::file_info::FileInfo;
@@ -11,12 +9,15 @@ use crate::models::{
 };
 use crate::watcher::collect_folder_items;
 
-const MAX_PREVIEW_FILE_BYTES: u64 = 2 * 1024 * 1024;
 const STOPWORDS: &[&str] = &[
     "the", "and", "for", "with", "from", "new", "copy", "final", "file", "doc",
 ];
 
-pub fn analyze_sample_files(folder_path: &str, file_paths: &[String]) -> SampleFilesSummary {
+pub fn analyze_sample_files(
+    folder_path: &str,
+    file_paths: &[String],
+    settings: &AppSettings,
+) -> SampleFilesSummary {
     let root = PathBuf::from(folder_path);
     let mut files = Vec::new();
     let mut ext_set = HashSet::new();
@@ -38,8 +39,11 @@ pub fn analyze_sample_files(folder_path: &str, file_paths: &[String]) -> SampleF
         }
         kinds.push(info.kind);
 
-        let text_preview = if !info.is_dir && info.size_bytes <= MAX_PREVIEW_FILE_BYTES {
-            extract_safe_text_preview(&p)
+        let text_preview = if !info.is_dir {
+            info.extracted_content(settings)
+                .text
+                .as_deref()
+                .and_then(collapse_text_preview)
         } else {
             None
         };
@@ -186,15 +190,8 @@ fn push_if_meaningful(out: &mut Vec<String>, token: String) {
     out.push(token);
 }
 
-fn extract_safe_text_preview(path: &Path) -> Option<String> {
-    let file = File::open(path).ok()?;
-    let mut buf = Vec::new();
-    file.take(4096).read_to_end(&mut buf).ok()?;
-    if buf.is_empty() || buf.contains(&0) {
-        return None;
-    }
-    let text = String::from_utf8_lossy(&buf);
-    let collapsed: String = text.split_whitespace().collect::<Vec<_>>().join(" ");
+fn collapse_text_preview(raw: &str) -> Option<String> {
+    let collapsed: String = raw.split_whitespace().collect::<Vec<_>>().join(" ");
     if collapsed.is_empty() {
         return None;
     }
@@ -341,6 +338,7 @@ mod tests {
                 f1.to_string_lossy().to_string(),
                 f2.to_string_lossy().to_string(),
             ],
+            &AppSettings::default(),
         );
 
         assert_eq!(summary.files.len(), 2);
@@ -360,6 +358,7 @@ mod tests {
         let summary = analyze_sample_files(
             &dir.path().to_string_lossy(),
             &[bin.to_string_lossy().to_string()],
+            &AppSettings::default(),
         );
         assert_eq!(summary.files.len(), 1);
         assert!(summary.files[0].text_preview.is_none());

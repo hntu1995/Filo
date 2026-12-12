@@ -213,6 +213,8 @@ export interface AppSettings {
   theme?: ThemePreset;
   accent?: AccentColor;
   language?: AppLanguage;
+  enablePdfOcr?: boolean;
+  pdfOcrMaxPages?: number;
 }
 
 export interface AppConfig {

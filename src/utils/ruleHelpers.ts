@@ -54,7 +54,7 @@ export const FIELD_OPTIONS: { value: ConditionField; label: string; group: strin
   { value: 'mediaDuration', label: 'Duration (seconds)', group: 'Video & Media' },
   { value: 'isDuplicate', label: 'Is Duplicate File', group: 'Duplicates & Hash' },
   { value: 'sha256', label: 'SHA-256 Hash', group: 'Duplicates & Hash' },
-  { value: 'contents', label: 'Contents (text)', group: 'Content & Archives' },
+  { value: 'contents', label: 'Contents (text, PDF, Office)', group: 'Content & Archives' },
   { value: 'archiveContents', label: 'Archive Contents (ZIP)', group: 'Content & Archives' },
 ];
 

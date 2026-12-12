@@ -32,6 +32,8 @@ let demoConfig: AppConfig = {
     theme: 'midnight',
     accent: 'indigo',
     language: 'en',
+    enablePdfOcr: true,
+    pdfOcrMaxPages: 3,
   },
   folders: [
     {

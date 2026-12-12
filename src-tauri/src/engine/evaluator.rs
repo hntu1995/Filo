@@ -1,7 +1,5 @@
 use std::borrow::Cow;
 use std::collections::HashMap;
-use std::fs::File;
-use std::io::Read;
 use std::sync::{Mutex, OnceLock};
 
 use chrono::{DateTime, Duration, Local, NaiveDate, TimeZone, Utc};
@@ -188,21 +186,18 @@ fn evaluate_leaf(
             if file.is_dir {
                 return (false, "Cannot read contents of a folder".to_string());
             }
-            if file.size_bytes > settings.max_content_scan_bytes {
-                return (
+            let content = file.extracted_content(settings);
+            if let Some(ref text) = content.text {
+                let label = format!("Contents ({})", content.source);
+                eval_text(text, operator, value, case_sensitive, captures, &label)
+            } else {
+                (
                     false,
-                    format!(
-                        "File exceeds content scan limit ({} > {} bytes)",
-                        file.size_bytes, settings.max_content_scan_bytes
-                    ),
-                );
-            }
-            match read_text_safely(&file.path, settings.max_content_scan_bytes) {
-                Ok(Some(text)) => {
-                    eval_text(&text, operator, value, case_sensitive, captures, "Contents")
-                }
-                Ok(None) => (false, "Skipped binary file for content check".to_string()),
-                Err(err) => (false, err),
+                    content
+                        .skipped_reason
+                        .clone()
+                        .unwrap_or_else(|| "No readable text found".to_string()),
+                )
             }
         }
         ConditionField::SourceUrl => {
@@ -659,22 +654,6 @@ fn compile_regex(pattern: &str, case_sensitive: bool) -> Result<Regex, regex::Er
         guard.insert(key, compiled.clone());
     }
     Ok(compiled)
-}
-
-fn read_text_safely(path: &std::path::Path, max_bytes: u64) -> Result<Option<String>, String> {
-    let file = File::open(path)
-        .map_err(|e| format!("Failed to read '{}': {}", path.display(), e))?;
-    let mut buf = Vec::new();
-    file.take(max_bytes)
-        .read_to_end(&mut buf)
-        .map_err(|e| format!("Failed to read '{}': {}", path.display(), e))?;
-
-    let probe_len = buf.len().min(4096);
-    if buf[..probe_len].contains(&0) {
-        return Ok(None);
-    }
-
-    Ok(Some(String::from_utf8_lossy(&buf).into_owned()))
 }
 
 fn truncate_preview(s: &str) -> String {

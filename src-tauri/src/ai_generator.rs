@@ -624,6 +624,7 @@ Convert the user's plain-English request into valid Filo JSON matching this exac
 }}
 
 Tokens allowed in rename/sortIntoSubfolder/archiveZip patterns: {{name}}, {{ext}}, {{fullname}}, {{kind}}, {{parent}}, {{date_created:YYYY-MM-DD}}, {{date_modified:YYYY}}, {{date_modified:MM}}, {{date_accessed:YYYY-MM-DD}}, {{date_taken:YYYY-MM-DD}}, {{date_today:YYYY-MM-DD}}, {{source_domain}}, {{camera}}, {{width}}, {{height}}, {{orientation}}, {{doc_author}}, {{doc_title}}, {{pages}}, {{artist}}, {{album}}, {{title}}, {{track}}, {{genre}}, {{year}}, {{bitrate}}, {{resolution}}, {{codec}}, {{fps}}, {{duration}}, {{sha256_short}}, {{match:1}}, {{counter}}.
+Use field "contents" (with "contains", "doesNotContain", or "matchesRegex" + optional {{match:1}} capture) to inspect text inside plain text files, PDFs (including scanned PDFs via Windows OCR), and Office documents (.docx, .xlsx, .pptx, .odt).
 The user may write requests in English or Vietnamese. Keep all JSON keys, field/operator/action/kind enum values, and {{tokens}} strictly in English as specified above, while writing rule names and explanation in the same language as the user's request.
 Prefer sortIntoSubfolder for organizing inside the watched folder, trash over deletePermanently, and always set confirmed=false if deletePermanently is requested.
 Target folder context: name="{}", path="{}".
