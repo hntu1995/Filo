@@ -29,6 +29,11 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "publisher": "Tu Hoang",
+    "copyright": "Copyright (c) 2026 Tu Hoang",
+    "category": "Productivity",
+    "shortDescription": "Hazel-inspired visual automated file organizer for Windows",
+    "longDescription": "Filo is a fast, local-first visual file organizer for Windows built with Rust and Tauri. Automate folders using drag-and-drop IF/THEN rules, 39 rich metadata attributes, dry-run previews, SQLite undo logs, and English/Vietnamese rule generation.",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -37,7 +42,7 @@
     ],
     "windows": {
       "webviewInstallMode": {
-        "type": "offlineInstaller"
+        "type": "downloadBootstrapper"
       }
     }
   }

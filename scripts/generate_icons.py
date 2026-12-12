@@ -102,6 +102,40 @@ def render_icon(size: int) -> bytes:
     return bytes(buf)
 
 
+def render_rect_tile(width: int, height: int) -> bytes:
+    """Render a dark canvas tile (#0B0F17) with the centered Filo icon for Microsoft Store assets."""
+    icon_size = max(16, int(min(width, height) * 0.64))
+    icon_rgba = render_icon(icon_size)
+    buf = bytearray(width * height * 4)
+    for i in range(0, len(buf), 4):
+        buf[i] = 11
+        buf[i + 1] = 15
+        buf[i + 2] = 23
+        buf[i + 3] = 255
+
+    ox = (width - icon_size) // 2
+    oy = (height - icon_size) // 2
+    for iy in range(icon_size):
+        dy = oy + iy
+        if not (0 <= dy < height):
+            continue
+        for ix in range(icon_size):
+            dx = ox + ix
+            if not (0 <= dx < width):
+                continue
+            s = (iy * icon_size + ix) * 4
+            a = icon_rgba[s + 3] / 255.0
+            if a <= 0.0:
+                continue
+            d = (dy * width + dx) * 4
+            inv = 1.0 - a
+            buf[d] = int(round(icon_rgba[s] * a + buf[d] * inv))
+            buf[d + 1] = int(round(icon_rgba[s + 1] * a + buf[d + 1] * inv))
+            buf[d + 2] = int(round(icon_rgba[s + 2] * a + buf[d + 2] * inv))
+            buf[d + 3] = 255
+    return bytes(buf)
+
+
 def make_ico(png_entries: list[tuple[int, bytes]]) -> bytes:
     header = struct.pack("<HHH", 0, 1, len(png_entries))
     offset = 6 + 16 * len(png_entries)
@@ -116,8 +150,11 @@ def make_ico(png_entries: list[tuple[int, bytes]]) -> bytes:
 
 
 def main() -> None:
-    out_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "src-tauri", "icons")
+    root_dir = os.path.dirname(os.path.dirname(__file__))
+    out_dir = os.path.join(root_dir, "src-tauri", "icons")
+    msix_dir = os.path.join(root_dir, "packaging", "msix", "Assets")
     os.makedirs(out_dir, exist_ok=True)
+    os.makedirs(msix_dir, exist_ok=True)
 
     p32 = make_png(32, 32, render_icon(32))
     p128 = make_png(128, 128, render_icon(128))
@@ -132,7 +169,20 @@ def main() -> None:
     with open(os.path.join(out_dir, "icon.ico"), "wb") as f:
         f.write(make_ico([(32, p32), (128, p128), (256, p256)]))
 
-    print("Generated icons in", out_dir)
+    store_specs = [
+        ("StoreLogo.png", 50, 50, False),
+        ("Square44x44Logo.png", 44, 44, False),
+        ("Square150x150Logo.png", 150, 150, False),
+        ("Square310x310Logo.png", 310, 310, False),
+        ("Wide310x150Logo.png", 310, 150, True),
+        ("SplashScreen.png", 620, 300, True),
+    ]
+    for fname, w, h, rect_tile in store_specs:
+        pixels = render_rect_tile(w, h) if rect_tile else render_icon(w)
+        with open(os.path.join(msix_dir, fname), "wb") as f:
+            f.write(make_png(w, h, pixels))
+
+    print("Generated icons in", out_dir, "and Store assets in", msix_dir)
 
 
 if __name__ == "__main__":

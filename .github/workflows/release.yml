@@ -1,0 +1,72 @@
+name: Release Windows
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install dependencies & run tests
+        run: |
+          npm ci
+          npx tsc --noEmit
+          npm run build
+        shell: pwsh
+
+      - name: Run Rust unit & stress tests
+        working-directory: src-tauri
+        run: cargo test
+
+      - name: Build Tauri installers (.exe and .msi)
+        run: npm run tauri build
+
+      - name: Package MSIX, Portable ZIP & SHA256SUMS
+        shell: pwsh
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $ver = $tag.TrimStart('v')
+          $msixVer = "$ver.0"
+          New-Item -ItemType Directory -Force -Path release | Out-Null
+
+          powershell -ExecutionPolicy Bypass -File .\scripts\build_msix.ps1 -SkipTauriBuild -Version $msixVer -OutDir release
+
+          Copy-Item "src-tauri\target\release\bundle\nsis\*.exe" -Destination release -Force
+          Copy-Item "src-tauri\target\release\bundle\msi\*.msi" -Destination release -Force
+
+          $portableStage = Join-Path $env:RUNNER_TEMP "filo-portable"
+          New-Item -ItemType Directory -Force -Path $portableStage | Out-Null
+          Copy-Item "src-tauri\target\release\filo.exe" -Destination $portableStage -Force
+          Copy-Item "README.md","LICENSE" -Destination $portableStage -Force
+          Compress-Archive -Path "$portableStage\*" -DestinationPath "release\Filo_${ver}_x64_portable.zip" -Force
+
+          Get-FileHash release\* -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash.ToLowerInvariant())  $(Split-Path -Leaf $_.Path)" } |
+            Set-Content -Path "release\SHA256SUMS.txt" -Encoding ASCII
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $files = Get-ChildItem release\* | ForEach-Object { $_.FullName }
+          gh release create $tag @files --title "Filo $tag" --generate-notes
