@@ -1,68 +1,119 @@
 <div align="center">
 
-<img src="src-tauri/icons/128x128@2x.png" alt="Filo Logo" width="110" height="110" />
+<img src="src-tauri/icons/128x128@2x.png" alt="Filo Logo" width="112" height="112" />
 
 # Filo
 
-**A fast, local-first visual file organizer for Windows — inspired by macOS Hazel.**
+### Your Windows folders, organized automatically.
 
-[![Windows](https://img.shields.io/badge/Platform-Windows%2010%2F11%20(x64)-0078D4?logo=windows)](https://github.com/hntu1995/Filo/releases)
-[![Rust](https://img.shields.io/badge/Backend-Rust%20%2B%20Tauri%20v2-orange?logo=rust)](src-tauri/Cargo.toml)
-[![React](https://img.shields.io/badge/Frontend-React%2019%20%2B%20TypeScript-61DAFB?logo=react)](package.json)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+**Stop sorting messy `Downloads` and `Desktop` folders by hand.**  
+**Filo** is a free, open-source, Hazel-inspired background file organizer built natively for Windows with **Rust + Tauri v2** — delivering instant automation in a **3.8 MB installer**, zero cloud lock-in, and one-click SQLite Undo.
+
+[![Windows 10/11](https://img.shields.io/badge/Windows-10%20%2F%2011%20(x64)-0078D4?logo=windows)](https://github.com/hntu1995/Filo/releases)
+[![Built with Rust](https://img.shields.io/badge/Engine-Rust%20%2B%20Tauri%20v2-orange?logo=rust)](src-tauri/Cargo.toml)
+[![React 19](https://img.shields.io/badge/UI-React%2019%20%2B%20TypeScript-61DAFB?logo=react)](package.json)
+[![License: MIT](https://img.shields.io/badge/License-MIT-10b981.svg)](LICENSE)
 [![CI](https://github.com/hntu1995/Filo/actions/workflows/ci.yml/badge.svg)](https://github.com/hntu1995/Filo/actions/workflows/ci.yml)
 [![Release](https://github.com/hntu1995/Filo/actions/workflows/release.yml/badge.svg)](https://github.com/hntu1995/Filo/releases)
 
-*Bilingual UI & Rule Wizard: **English** & **Tiếng Việt** (`EN` / `VI` 1-click toggle)*
+**[Download Installer](https://github.com/hntu1995/Filo/releases)** · **[Why Filo vs. Alternatives](#how-filo-compares)** · **[Automation Recipes](#real-world-automation-recipes)** · **[Microsoft Store Listing](docs/STORE_LISTING.md)** · **[Privacy](PRIVACY.md)**
 
-[Download Latest Release](https://github.com/hntu1995/Filo/releases) · [Microsoft Store Guide](docs/MICROSOFT_STORE.md) · [Privacy Policy](PRIVACY.md) · [Report a Bug](https://github.com/hntu1995/Filo/issues)
+*Full bilingual UI & plain-language rule generator: **English** & **Tiếng Việt** (`EN` / `VI` instant toggle)*
 
 </div>
 
 ---
 
-## Why Filo?
+## Set It, Preview Safely, and Never Look Back
 
-Desktop folders like `Downloads` and `Desktop` turn messy fast. Traditional Windows tools either lack a visual condition tree or force you to write fragile scripts.
+Every week your `Downloads` folder fills up with PDF invoices, setup `.exe` installers, phone photos, ZIP archives, and duplicate downloads like `report (1).pdf`.
 
-**Filo** brings Hazel-style **IF → THEN** automation natively to Windows using a lightweight Rust background watcher + clean React UI:
+**Filo** sits quietly in your Windows System Tray, watches the folders you pick, waits until browser downloads finish writing, checks **39 rich file & metadata attributes**, and runs your visual **IF → THEN** rules automatically. Unlike blind sorting scripts, you can **Dry-Run Preview** every rule first and revert mistakes in one click from the built-in **SQLite Undo Log**.
 
-- **Visual IF / THEN Builder with Full Drag & Drop**
-  - Nest unlimited `ALL` / `ANY` / `NONE` condition groups.
-  - Drag to reorder rules, copy rules across folders, reorder conditions & nested groups, reorder actions, and drag pattern tokens directly into target paths.
-  - Color-tag rules (`Indigo`, `Ocean`, `Emerald`, `Amber`, `Rose`, `Violet`) for instant scanning.
-- **39 File & Rich Metadata Attributes (Lazy-Evaluated)**
-  - **File & Path:** `Name`, `Full Name`, `Extension`, `Kind` (11 categories), `Size`, `Parent Folder`, `Full Path`, `Subfolder Depth`, `Hidden`, `Read-Only`, `Contents (text)`, `Archive Contents (ZIP)`.
-  - **Dates:** `Date Added`, `Date Modified`, `Date Created`, `Date Last Opened (Accessed)`, `Date Taken (EXIF)`.
-  - **Download Source *(Windows NTFS `Zone.Identifier`)*:** Match or sort files by the exact website they were downloaded from (`{source_domain}`, `Source URL`).
-  - **Photos & Images:** EXIF `Date Taken`, `Camera Make / Model`, `Width`, `Height`, `Orientation` (`landscape` / `portrait` / `square`).
-  - **Documents & PDFs:** Pure-Rust extraction for PDF & Office (`docx`/`xlsx`/`pptx`/`odt`) `Author`, `Title`, `Subject / Keywords`, `Page Count`.
-  - **Music & Video:** Audio `Artist`, `Album`, `Track Title`, `Genre`, `Year`, `Bitrate`; header-only MP4/MKV/WebM/AVI `Resolution Tier` (`4K`, `1440p`, `1080p`, `720p`, `480p`), `Codec`, `FPS`, and `Duration`.
-  - **Deduplication & Hashing:** `Is Duplicate File` (fast size-bucketed SHA-256 comparison keeping the earliest/cleanest original) and `SHA-256 Hash`.
-- **Guided Rule Wizard (Plain English & Tiếng Việt)**
-  - Pick sample files from your folder → Filo inspects extensions, names, sizes, metadata & text previews → describe what you want in plain English or Vietnamese → preview real matches before saving.
-  - Works **100% offline** out of the box, with optional **Google Gemini**, **OpenAI-compatible**, or **local Ollama** support.
-- **Safe by Default**
-  - **Dry-Run Preview** simulates every rule before touching any file.
-  - **Live Single-File Tester** shows per-condition Pass/Fail badges as you edit.
-  - **SQLite Activity & Undo Log** lets you revert file moves/renames with one click.
-  - **Recycle Bin first**, download stability delay + `.crdownload`/`.part`/`.tmp` ignore guards, self-nested folder move/ZIP protection, and `confirmed` guard on permanent deletes.
-- **Beautiful Themes & Windows Integration**
-  - **4 Themes** (`Midnight`, `Daylight`, `Nordic`, `Sunset`) × **6 Accent Palettes**.
-  - Single-instance lock, **System Tray** background runner (`Pause`, `Run All Rules Now`, `Open Filo`), and optional **Start with Windows** auto-launch.
+---
+
+## How Filo Compares
+
+Traditional desktop organizers force a tradeoff between macOS-only polish (**Hazel**), paid legacy Windows utilities (**File Juggler**), or manual filename-only sorters (**DropIt**). **Filo** combines deep native metadata with a modern visual builder for free:
+
+| Capability | **Filo (Windows)** | Hazel (macOS) | File Juggler (Windows) | DropIt (Windows) |
+|---|---|---|---|---|
+| **Price & License** | **Free & Open Source (MIT)** | Paid ($42, Mac-only) | Paid (~$40) | Free (Open-source) |
+| **Native Footprint** | **Rust + Tauri (3.8 MB setup)** | Native macOS | .NET Desktop | AutoIt / Portable |
+| **Automatic Background Watcher** | **Yes + Stability Delay** | Yes | Yes | Manual drag target |
+| **Nested `ALL / ANY / NONE` Visual Builder** | **Yes + Full Drag & Drop** | Yes | Basic lists | No |
+| **NTFS Download Source (`Zone.Identifier`)** | **Yes (`{source_domain}`, URL)** | macOS `kMDItemWhereFroms` | No | No |
+| **PDF / DOCX / EXIF / ID3 / Video Metadata** | **Yes (39 fields, pure Rust)** | Spotlight + plugins | PDF/Text layers | No |
+| **Exact Duplicate Detection (`SHA-256`)** | **Yes (size-bucketed hash)** | No | No | No |
+| **Sample-File + Plain-Language / AI Wizard** | **Yes (EN & VI, Offline + AI)** | No | No | No |
+| **Dry-Run Preview & 1-Click Undo Log** | **Yes (SQLite Undo)** | Rule Preview only | Log only | No |
+| **Themes & Color-Tagged Rules** | **4 Themes × 6 Accents** | System light/dark | Classic Windows | Minimal |
+
+---
+
+## How It Works in 3 Steps
+
+1. **Pick a Folder** — Point Filo at `Downloads`, `Desktop`, `Screenshots`, or any project directory (with optional subfolder depth limits).
+2. **Build Visually or Describe in Plain Words** — Snap together **IF / THEN** blocks with drag-and-drop handles, *or* pick a few sample files and type *"Move PDF invoices older than 7 days to Documents/Invoices"* (in English or Vietnamese).
+3. **Dry-Run & Automate** — Verify exact matches with **Dry-Run Preview** and **Live Rule Tester**, then let Filo run quietly in the Windows System Tray with 1-click Undo protection.
+
+---
+
+## Real-World Automation Recipes
+
+| What Piles Up | Your Filo Rule (`IF` → `THEN`) |
+|---|---|
+| **Browser Downloads by Website** | `Download Domain is github.com` → `Sort into Subfolder: Code/{source_domain}` |
+| **Camera Photos & Screenshots** | `Kind is Image` → `Rename: {date_taken:YYYY-MM-DD} - {name}.{ext}` → `Sort: Photos/{date_taken:YYYY}/{camera}` |
+| **Duplicate Files (`copy (1).pdf`)** | `Is Duplicate File is Yes` → `Sort into Subfolder: Duplicates/{sha256_short}` |
+| **Long Reports & PDFs** | `Extension is pdf` AND `Page Count > 20` → `Sort into Subfolder: Reading/{doc_author}` |
+| **Music Downloads (MP3 / FLAC)** | `Kind is Audio` → `Sort into Subfolder: Music/{artist}/{album}/{track} - {title}.{ext}` |
+| **Forgotten Installers** | `Kind is Installer` AND `Date Last Opened not in last 14 days` → `Move to Recycle Bin` |
+
+---
+
+## Deep Capabilities Under the Hood
+
+### Visual Drag-and-Drop Builder
+- Nest unlimited `ALL` (`AND`), `ANY` (`OR`), and `NONE` (`NOR`) condition groups.
+- Dedicated drag handles let you reorder rules, drag-copy rules across folders, move conditions into sub-groups, reorder actions, and drag token pills (`{date_taken:YYYY}`, `{source_domain}`, `{match:1}`, `{counter}`) directly into path inputs.
+- Customize your workspace with **4 themes** (`Midnight`, `Daylight`, `Nordic`, `Sunset`), **6 accent palettes** (`Indigo`, `Ocean`, `Emerald`, `Amber`, `Rose`, `Violet`), and **per-rule color stripes**.
+
+### 39 Lazy-Evaluated File & Metadata Attributes
+Every extractor runs lazily on demand via per-file `OnceLock` caching — so fast filename/extension rules never waste CPU reading EXIF, tags, or hashes:
+
+- **File & Location (10):** `Name`, `Full Name`, `Extension`, `Kind` (11 types), `Size`, `Parent Folder Name`, `Full File Path`, `Subfolder Depth`, `Hidden File`, `Read-Only File`
+- **Dates (5):** `Date Added to Folder`, `Date Modified`, `Date Created`, `Date Last Opened (Accessed)`, `Date Taken (EXIF)`
+- **Download Source (2):** `Download Domain` & `Download Source URL` from Windows NTFS `Zone.Identifier` streams
+- **Photos & Images (4):** `Camera Make / Model`, `Width (px)`, `Height (px)`, `Orientation` (`landscape` / `portrait` / `square`) via header & EXIF parsing
+- **Documents & PDFs (4):** `Author`, `Document Title`, `Subject / Keywords`, `Page Count` (pure-Rust PDF & OOXML/ODF `docx`/`xlsx`/`pptx`/`odt`)
+- **Audio & Music (6):** `Artist`, `Album`, `Track Title`, `Genre`, `Release Year`, `Bitrate (kbps)` via `lofty`
+- **Video & Media (4):** `Video Resolution Tier` (`4K`, `1440p`, `1080p`, `720p`, `480p`, `SD`), `Video Codec` (`H.264`, `HEVC`, `AV1`, `VP9`), `FPS`, `Duration (seconds)` (header-only MP4/M4V/MOV, MKV/WebM, AVI — multi-GB videos parse in milliseconds)
+- **Deduplication, Content & Archives (4):** `Is Duplicate File` (size-bucketed SHA-256 preserving earliest/cleanest original), `SHA-256 Hash`, `Contents (text)`, `Archive Contents (ZIP)`
+
+### Architecture Flow
+
+```mermaid
+flowchart LR
+    A["Windows Folder (notify + sweep)"] --> B["Download & Stability Guard (.crdownload / delay)"]
+    B --> C["Lazy OnceLock Metadata (EXIF / PDF / ID3 / Video / Zone.Identifier / SHA-256)"]
+    C --> D["Nested ALL / ANY / NONE Rule Engine"]
+    D --> E["Safe Executor (Move, Copy, Rename, ZIP, Recycle Bin, Cmd)"]
+    E --> F["SQLite Activity & 1-Click Undo Log"]
+```
 
 ---
 
 ## Installation (Windows 10 / 11 x64)
 
-Download the installer you prefer from **[GitHub Releases](https://github.com/hntu1995/Filo/releases)**:
+Download any ready-to-run build from **[GitHub Releases](https://github.com/hntu1995/Filo/releases)**:
 
 | Package | Best For | Notes |
 |---|---|---|
-| `Filo_1.0.0_x64-setup.exe` | **Most users (Recommended)** | Fast NSIS Windows installer with Start Menu shortcut & uninstaller |
-| `Filo_1.0.0_x64_en-US.msi` | Enterprise / GPO / Intune | Standard Windows Installer MSI |
-| `Filo_1.0.0_x64_portable.zip` | USB / No-install usage | Extract and run `filo.exe` directly |
-| `Filo_1.0.0.0_x64.msix` | Microsoft Store / Sideloading | Packaged Windows App bundle (see [Microsoft Store Guide](docs/MICROSOFT_STORE.md)) |
+| `Filo_1.0.0_x64-setup.exe` | **Most users (Recommended)** | 3.81 MiB NSIS installer with Start Menu shortcut & uninstaller |
+| `Filo_1.0.0_x64_en-US.msi` | Enterprise / GPO / Intune | 5.22 MiB Windows Installer package |
+| `Filo_1.0.0_x64_portable.zip` | Portable / USB | Extract and run `filo.exe` with no installation |
+| `Filo_1.0.0.0_x64.msix` | Microsoft Store / Sideloading | Packaged Windows App bundle — see [Microsoft Store Guide](docs/MICROSOFT_STORE.md) |
 
 ---
 
@@ -70,65 +121,40 @@ Download the installer you prefer from **[GitHub Releases](https://github.com/hn
 
 ### Prerequisites
 - [Node.js](https://nodejs.org/) 20+
-- [Rust](https://rustup.rs/) (stable MSVC toolchain on Windows)
-- Windows 10/11 SDK *(only needed if building `.msix` packages via `makeappx.exe`)*
-
-### Development
+- [Rust](https://rustup.rs/) (stable MSVC toolchain)
+- Windows 10/11 SDK *(only required for `makeappx.exe` MSIX packaging)*
 
 ```powershell
+# Run in development mode
 npm install
 npm run tauri dev
-```
 
-### Run Tests & Stress Benchmarks
-
-```powershell
-# Frontend typecheck & production bundle
+# Frontend checks & production bundle
 npx tsc --noEmit
 npm run build
 
-# Backend unit tests, metadata extractors & 1,000-file stress test
+# Backend checks, metadata tests & 1,000-file stress test
 Set-Location src-tauri
-cargo check
+cargo check --all-targets
 cargo test -- --nocapture
-```
 
-> **Measured Throughput (`cargo test` debug build):** `stress_1000_files_multi_rule_throughput` scans `1,010` files, evaluates regex/content/size/date rules, executes `1,150` file actions with `0` errors in **~0.9s** — and lazy `OnceLock` metadata ensures non-metadata rules pay zero extraction overhead.
-
-### Build Release Installers & MSIX
-
-```powershell
-# Builds filo.exe + NSIS setup.exe + MSI installer
+# Build release .exe + .msi + .msix
+Set-Location ..
 npm run tauri build
-
-# Optional: Package Microsoft Store .msix bundle (uses packaging/msix/)
 powershell -ExecutionPolicy Bypass -File .\scripts\build_msix.ps1 -SkipTauriBuild
 ```
 
----
-
-## Architecture & Tech Stack
-
-| Layer | Technology | Role |
-|---|---|---|
-| **Desktop Shell** | [Tauri v2](https://v2.tauri.app/) | Native Windows window, single-instance lock, dialogs, system tray, autostart |
-| **Rule Engine** | Rust (`notify`, `regex`, `walkdir`, `sha2`, `lofty`, `kamadak-exif`, `imagesize`, `zip`) | File watching, lazy metadata extraction, regex cache, safe execution & ZIP archiving |
-| **Persistence** | SQLite (`rusqlite` bundled) + JSON | Activity/undo history, per-folder first-seen timestamps, portable rule configs |
-| **Frontend UI** | React 19 + TypeScript + Vite 6 + Lucide | Visual IF/THEN builder, drag-and-drop tree, theme/i18n engine, Live Rule Tester |
+> **Benchmark (`cargo test`):** Scans `1,010` files, evaluates regex/content/size/date rules, and executes `1,150` file actions with `0` errors in **~0.9s** (`37 passed; 0 failed`).
 
 ---
 
-## Publishing to Microsoft Store
+## Microsoft Store & Privacy
 
-Complete instructions for packaging with Partner Center Store Identity (`Name` / `Publisher` CN) and submitting either the `.msix` package or Win32 `.exe`/`.msi` installer are in **[docs/MICROSOFT_STORE.md](docs/MICROSOFT_STORE.md)**.
+- Ready-to-paste **English & Vietnamese Microsoft Store listing copy, feature bullets, keywords, and screenshot plan**: **[docs/STORE_LISTING.md](docs/STORE_LISTING.md)**
+- **Partner Center packaging & certification walkthrough**: **[docs/MICROSOFT_STORE.md](docs/MICROSOFT_STORE.md)**
+- **100% Local-First Privacy**: Zero telemetry or tracking; all configs and SQLite undo logs stay in `%APPDATA%\Filo`. See **[PRIVACY.md](PRIVACY.md)**.
 
----
+## Contributing & License
 
-## Contributing & Support
-
-- Found a bug or metadata edge case? [Open a Bug Report](https://github.com/hntu1995/Filo/issues/new?template=bug_report.md).
-- Have a rule condition or action idea? [Open a Feature Request](https://github.com/hntu1995/Filo/issues/new?template=feature_request.md).
-
-## License
-
-Released under the **MIT License** — see [LICENSE](LICENSE).
+- [Report a Bug](https://github.com/hntu1995/Filo/issues/new?template=bug_report.md) · [Request a Feature](https://github.com/hntu1995/Filo/issues/new?template=feature_request.md) · [Changelog](CHANGELOG.md)
+- Released under the **[MIT License](LICENSE)** © 2026 Tu Hoang.

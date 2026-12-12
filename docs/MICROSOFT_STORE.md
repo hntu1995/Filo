@@ -54,7 +54,7 @@ Before uploading, you can validate the package locally:
 1. Create a submission in Partner Center → **Packages** → upload `Filo_1.0.0.0_x64.msix`.
 2. Under **Submission options → Notes for certification**, include a short note explaining `runFullTrust`:
    > *Filo is a local-first automated file organizer utility (similar to macOS Hazel) that monitors user-selected Windows folders, inspects file metadata (EXIF, ID3, PDF, NTFS Zone.Identifier), and executes user-configured file rules (move, rename, ZIP, Recycle Bin). It requires `runFullTrust` to access arbitrary user-picked folders outside the app container and write Windows Recycle Bin / Explorer actions.*
-3. Add screenshots (`1366x768` or higher PNGs of Midnight, Daylight, Rule Builder, and Dry-Run Preview) and submit for certification.
+3. Add screenshots (`1366x768` or higher PNGs of Midnight, Daylight, Rule Builder, and Dry-Run Preview) and paste the ready-to-use English & Vietnamese descriptions, feature bullets, and search keywords from **[docs/STORE_LISTING.md](STORE_LISTING.md)**, then submit for certification.
 
 ---
 
