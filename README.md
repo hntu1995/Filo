@@ -20,6 +20,10 @@
 
 *Full bilingual UI & plain-language rule generator: **English** & **Tiếng Việt** (`EN` / `VI` instant toggle)*
 
+<br />
+
+<img src="docs/screenshots/01-workspace-midnight.png" alt="Filo Visual Rule Workspace (Midnight Theme) with Live Rule Tester" width="900" />
+
 </div>
 
 ---
@@ -101,6 +105,23 @@ flowchart LR
     D --> E["Safe Executor (Move, Copy, Rename, ZIP, Recycle Bin, Cmd)"]
     E --> F["SQLite Activity & 1-Click Undo Log"]
 ```
+
+---
+
+## Screenshots
+
+| **Dry-Run Simulation Before Touching Files** | **Smart Rule Wizard + Real-File Verification** |
+| :---: | :---: |
+| <img src="docs/screenshots/02-dryrun-preview.png" alt="Dry-Run Preview Modal" width="440" /> | <img src="docs/screenshots/03-rule-wizard.png" alt="Smart Rule Wizard Step 3 Verification" width="440" /> |
+| *Preview every matched file & destination path (`Zone.Identifier`, EXIF, SHA-256 duplicates, installers).* | *Pick sample files, describe rules in English or Vietnamese, and verify matches before saving.* |
+
+<div align="center">
+
+**4 Themes × 6 Accent Colors + Instant `Tiếng Việt` / `English` Switching**
+
+<img src="docs/screenshots/04-daylight-vietnamese.png" alt="Filo Daylight Theme with Emerald Accent and Vietnamese UI" width="840" />
+
+</div>
 
 ---
 

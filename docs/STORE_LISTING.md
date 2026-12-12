@@ -127,15 +127,18 @@ Chọn vài tệp mẫu và nhập yêu cầu tự nhiên (ví dụ: "Di chuyể
 
 ---
 
-## 5-Screenshot Storyboard (1366×768 or 1920×1080 PNG)
+## Ready-to-Upload Store Screenshots (`docs/screenshots/`)
 
-Capture these 5 clean UI states inside Filo and add short top captions for maximum Microsoft Store conversion:
+Four clean `1366×768` PNG screenshots are already included in `docs/screenshots/` for direct upload to **Partner Center → Store listings → Screenshots**:
 
-1. **Hero Shot (`Midnight` Theme — Main 3-Pane Workspace):** Downloads folder selected with color-tagged rules, nested `IF / THEN` conditions, and clickable pattern tokens (`{date_taken:YYYY}`, `{source_domain}`). *Caption: "Automate any Windows folder with visual IF → THEN rules."*
-2. **Guided Smart Rule Wizard:** Step 3 showing Vietnamese or English prompt + live verified folder matches before saving. *Caption: "Describe your rule in plain English or Vietnamese — test on real files first."*
-3. **Dry-Run Preview & Undo Drawer:** Dry-run simulation modal showing exact `MATCH` destinations alongside SQLite Undo history. *Caption: "Zero guesswork: preview every action safely and undo in one click."*
-4. **39 Rich Metadata Fields Dropdown:** Condition picker expanded showing `Download Domain`, `EXIF Camera`, `Video Resolution`, and `Is Duplicate File`. *Caption: "Sort by download website, EXIF camera, video 4K/codec, PDF pages & duplicates."*
-5. **Light Mode (`Daylight` Theme + Emerald Accent):** Clean light theme showcasing theme/accent popover & `EN / VI` toggle. *Caption: "4 themes, 6 accent colors, and instant English / Tiếng Việt switching."*
+1. **`docs/screenshots/01-workspace-midnight.png`** — *Hero Shot (`Midnight` Theme):* 3-pane workspace with color-tagged rules, nested `ALL/ANY` download-domain & extension conditions, and green `MATCH` badges in the Live Rule Tester.
+   - *Caption:* `"Automate any Windows folder with visual IF → THEN rules and live Pass/Fail testing."`
+2. **`docs/screenshots/02-dryrun-preview.png`** — *Dry-Run Preview:* Shows simulated matches across `github.com` downloads, EXIF iPhone photos, SHA-256 duplicates, and untouched `.msi` installers before touching disk.
+   - *Caption:* `"Zero guesswork: preview every action safely before moving or renaming files."`
+3. **`docs/screenshots/03-rule-wizard.png`** — *Guided Smart Rule Wizard:* Step 3 verification showing generated PDF invoice rules tested against real sample files (`2/2` sample matches).
+   - *Caption:* `"Describe your rule in plain English or Vietnamese — test on real files first."`
+4. **`docs/screenshots/04-daylight-vietnamese.png`** — *Light Mode (`Daylight` + Emerald) & Vietnamese UI:* Shows the live Theme & Accent Color popover and 1-click `Tiếng Việt` interface.
+   - *Caption:* `"4 themes, 6 accent colors, and instant English / Tiếng Việt switching."`
 
 ---
 
