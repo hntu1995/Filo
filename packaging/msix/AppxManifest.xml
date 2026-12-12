@@ -12,7 +12,7 @@
     ProcessorArchitecture="x64" />
 
   <Properties>
-    <DisplayName>Filo — Visual File Organizer</DisplayName>
+    <DisplayName>Filo - Visual File Organizer</DisplayName>
     <PublisherDisplayName>__PUBLISHER_DISPLAY_NAME__</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
@@ -35,7 +35,7 @@
       Executable="filo.exe"
       EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
-        DisplayName="Filo"
+        DisplayName="Filo - Visual File Organizer"
         Description="Hazel-inspired visual automated file organizer for Windows with IF/THEN rules, 39 metadata filters, dry-run preview, and undo log."
         BackgroundColor="#0B0F17"
         Square150x150Logo="Assets\Square150x150Logo.png"

@@ -7,9 +7,10 @@ Filo ships with a ready-to-package Windows Desktop Bridge **MSIX** template (`pa
 ## Prerequisites
 
 1. **Microsoft Partner Center Developer Account**
-   - Register at [partner.microsoft.com/dashboard](https://partner.microsoft.com/dashboard) (Windows & Xbox / Microsoft Store Individual or Company developer account — individual registration is now free or one-time low fee depending on region).
+   - Register at [storedeveloper.microsoft.com](https://storedeveloper.microsoft.com) (personal Microsoft accounts should register through `storedeveloper.microsoft.com` to avoid `AADSTS500200` on `partner.microsoft.com/dashboard` — individual developer registration is free).
 2. **Reserve Your App Name**
-   - In Partner Center → **Apps and games** → **New product** → **MSIX or PWA app** (or **EXE or MSI app**), reserve a name such as `Filo — Visual File Organizer` or `Filo File Organizer`.
+   - In Partner Center → **Apps and games** → **New product** → **MSIX or PWA app** (or **EXE or MSI app**), reserve a name such as `Filo - Visual File Organizer`.
+   - Reserved Store ID: `9NFXTGSBQB6K` (`https://apps.microsoft.com/detail/9NFXTGSBQB6K`).
 3. **Public Privacy Policy URL**
    - Microsoft Store requires a public Privacy Policy link because Filo accesses local folders chosen by the user and optionally calls external AI APIs if enabled. Use:
      ```text
@@ -24,9 +25,9 @@ Partner Center **signs the `.msix` automatically** upon submission, so you do **
 
 ### 1. Copy Your Store Identity Values
 Open your app in Partner Center → **Product management** → **Product Identity** and copy:
-- **`Package/Identity/Name`** (e.g. `12345YourName.Filo`)
-- **`Package/Identity/Publisher`** (e.g. `CN=XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX`)
-- **`Package/Properties/PublisherDisplayName`** (your Partner Center display name)
+- **`Package/Identity/Name`** (e.g. `hntu1995.Filo-VisualFileOrganizer`)
+- **`Package/Identity/Publisher`** (e.g. `CN=D253D1A8-135B-45EA-BF00-97D5AEB86634`)
+- **`Package/Properties/PublisherDisplayName`** (e.g. `hntu1995`)
 
 ### 2. Build the Store MSIX Package
 From the repository root in PowerShell:
@@ -36,9 +37,9 @@ npm run tauri build
 powershell -ExecutionPolicy Bypass -File .\scripts\build_msix.ps1 `
   -SkipTauriBuild `
   -Version "1.0.0.0" `
-  -PackageName "YOUR_PARTNER_CENTER_PACKAGE_NAME" `
-  -Publisher "CN=YOUR-PARTNER-CENTER-PUBLISHER-GUID" `
-  -PublisherDisplayName "Your Display Name"
+  -PackageName "hntu1995.Filo-VisualFileOrganizer" `
+  -Publisher "CN=D253D1A8-135B-45EA-BF00-97D5AEB86634" `
+  -PublisherDisplayName "hntu1995"
 ```
 
 This creates `release\Filo_1.0.0.0_x64.msix` using Windows SDK `makeappx.exe` with the required Store visual tiles (`Assets\StoreLogo.png`, `Square44x44Logo.png`, `Square150x150Logo.png`, `Wide310x150Logo.png`, `Square310x310Logo.png`, `SplashScreen.png`) and `runFullTrust` desktop capability.

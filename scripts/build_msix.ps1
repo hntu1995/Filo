@@ -1,8 +1,8 @@
 param(
     [string]$Version = "1.0.0.0",
-    [string]$PackageName = "TuHoang.Filo",
-    [string]$Publisher = "CN=REPLACE_WITH_PARTNER_CENTER_PUBLISHER_CN",
-    [string]$PublisherDisplayName = "Tu Hoang",
+    [string]$PackageName = "hntu1995.Filo-VisualFileOrganizer",
+    [string]$Publisher = "CN=D253D1A8-135B-45EA-BF00-97D5AEB86634",
+    [string]$PublisherDisplayName = "hntu1995",
     [string]$ExePath = "",
     [string]$OutDir = "",
     [switch]$SkipTauriBuild,
