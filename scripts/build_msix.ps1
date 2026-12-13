@@ -1,5 +1,5 @@
 param(
-    [string]$Version = "1.1.0.0",
+    [string]$Version = "1.1.1.0",
     [string]$PackageName = "hntu1995.Filo-VisualFileOrganizer",
     [string]$Publisher = "CN=D253D1A8-135B-45EA-BF00-97D5AEB86634",
     [string]$PublisherDisplayName = "hntu1995",

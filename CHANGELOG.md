@@ -2,6 +2,14 @@
 
 All notable changes to **Filo** are documented here.
 
+## [1.1.1] — 2026-12-13
+
+### Fixed
+- **Prevent `0xc0000409` crash when inspecting real-world PDFs in release builds**
+  - Switched `[profile.release]` from `panic = "abort"` to `panic = "unwind"` so `std::panic::catch_unwind` catches internal parser panics cleanly instead of terminating `filo.exe`.
+  - Added a safe `lopdf` page-by-page fallback tier between `pdf-extract` and Windows OCR (`pdf-extract` → `lopdf` → Windows OCR).
+  - Wrapped Office archive parsing (`.docx`/`.xlsx`/`.pptx`/`.odt`) in `catch_unwind` and clamped Windows OCR render dimensions proportionally to `OcrEngine::MaxImageDimension()`.
+
 ## [1.1.0] — 2026-12-12
 
 ### Added

@@ -170,10 +170,10 @@ Install directly from the **[Microsoft Store](https://apps.microsoft.com/detail/
 | Package | Best For | Notes |
 |---|---|---|
 | **[Microsoft Store (`9NFXTGSBQB6K`)](https://apps.microsoft.com/detail/9NFXTGSBQB6K)** | **One-click Store install & auto-updates** | Official Microsoft-signed MSIX package (`Filo - Visual File Organizer`) |
-| `Filo_1.1.0_x64-setup.exe` | **Most users (Recommended)** | 4.20 MiB NSIS installer with Start Menu shortcut & uninstaller |
-| `Filo_1.1.0_x64_en-US.msi` | Enterprise / GPO / Intune | 5.75 MiB Windows Installer package |
-| `Filo_1.1.0_x64_portable.zip` | Portable / USB | Extract and run `filo.exe` with no installation |
-| `Filo_1.1.0.0_x64.msix` | Microsoft Store / Sideloading | Packaged Windows App bundle — see [Microsoft Store Guide](docs/MICROSOFT_STORE.md) |
+| `Filo_1.1.1_x64-setup.exe` | **Most users (Recommended)** | 5.33 MiB NSIS installer with Start Menu shortcut & uninstaller |
+| `Filo_1.1.1_x64_en-US.msi` | Enterprise / GPO / Intune | 7.44 MiB Windows Installer package |
+| `Filo_1.1.1_x64_portable.zip` | Portable / USB | Extract and run `filo.exe` with no installation |
+| `Filo_1.1.1.0_x64.msix` | Microsoft Store / Sideloading | Packaged Windows App bundle — see [Microsoft Store Guide](docs/MICROSOFT_STORE.md) |
 
 ---
 
@@ -204,7 +204,7 @@ npm run tauri build
 powershell -ExecutionPolicy Bypass -File .\scripts\build_msix.ps1 -SkipTauriBuild
 ```
 
-> **Benchmark (`cargo test`):** Scans `1,010` files, evaluates regex/content/size/date rules, and executes `1,150` file actions with `0` errors in **~0.9s** (`41 passed; 0 failed`).
+> **Benchmark (`cargo test`):** Scans `1,010` files, evaluates regex/content/size/date rules, and executes `1,150` file actions with `0` errors in **~0.9s** (`42 passed; 0 failed`).
 
 ---
 

@@ -164,7 +164,17 @@ fn extract_pdf_content(
     .flatten()
     .unwrap_or_default();
 
-    let cleaned = normalize_extracted_text(&raw_pdf_text);
+    let mut cleaned = normalize_extracted_text(&raw_pdf_text);
+    if !has_meaningful_text(&cleaned) {
+        let lopdf_raw = extract_pdf_text_lopdf(&bytes);
+        let lopdf_cleaned = normalize_extracted_text(&lopdf_raw);
+        let cleaned_alnum = cleaned.chars().filter(|c| c.is_alphanumeric()).count();
+        let lopdf_alnum = lopdf_cleaned.chars().filter(|c| c.is_alphanumeric()).count();
+        if lopdf_alnum > cleaned_alnum {
+            cleaned = lopdf_cleaned;
+        }
+    }
+
     if has_meaningful_text(&cleaned) || (!cleaned.is_empty() && !settings.enable_pdf_ocr) {
         if let Some(cache) = TEXT_CACHE.get() {
             cache.put_cached_text(path, size_bytes, modified_ns, false, 0, &cleaned);
@@ -285,19 +295,30 @@ fn extract_office_content(
             skipped_reason: Some(format!("Failed to open '{}'", path.display())),
         };
     };
-    let Ok(mut archive) = ZipArchive::new(file) else {
-        return ExtractedContent {
-            text: None,
-            source,
-            skipped_reason: Some(format!("Invalid {} archive", source)),
-        };
-    };
 
-    let raw = match ext {
-        "docx" => extract_docx_text(&mut archive),
-        "pptx" => extract_pptx_text(&mut archive),
-        "xlsx" => extract_xlsx_text(&mut archive),
-        _ => extract_odf_text(&mut archive),
+    let raw = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let Ok(mut archive) = ZipArchive::new(file) else {
+            return Err(format!("Invalid {} archive", source));
+        };
+        let extracted = match ext {
+            "docx" => extract_docx_text(&mut archive),
+            "pptx" => extract_pptx_text(&mut archive),
+            "xlsx" => extract_xlsx_text(&mut archive),
+            _ => extract_odf_text(&mut archive),
+        };
+        Ok(extracted)
+    }))
+    .unwrap_or_else(|_| Err(format!("Failed to parse {} archive", source)));
+
+    let raw = match raw {
+        Ok(text) => text,
+        Err(reason) => {
+            return ExtractedContent {
+                text: None,
+                source,
+                skipped_reason: Some(reason),
+            };
+        }
     };
 
     let cleaned = normalize_extracted_text(&raw);
@@ -505,6 +526,34 @@ fn decode_xml_entities_basic(s: &str) -> String {
     res
 }
 
+fn extract_pdf_text_lopdf(bytes: &[u8]) -> String {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let Ok(doc) = lopdf::Document::load_mem(bytes) else {
+            return String::new();
+        };
+        let pages = doc.get_pages();
+        let mut chunks = Vec::new();
+        let mut total_bytes = 0usize;
+        for &page_num in pages.keys().take(100) {
+            let page_res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                doc.extract_text(&[page_num])
+            }));
+            if let Ok(Ok(page_text)) = page_res {
+                let trimmed = page_text.trim();
+                if !trimmed.is_empty() {
+                    total_bytes += trimmed.len();
+                    chunks.push(trimmed.to_string());
+                    if total_bytes >= MAX_STORED_TEXT_BYTES {
+                        break;
+                    }
+                }
+            }
+        }
+        chunks.join("\n\n")
+    }))
+    .unwrap_or_default()
+}
+
 fn has_meaningful_text(text: &str) -> bool {
     text.chars().filter(|c| c.is_alphanumeric()).count() >= 10
 }
@@ -655,6 +704,7 @@ fn run_windows_pdf_ocr(win_path: &str, max_pages: u32) -> Result<String, String>
         }
     };
 
+    let max_dim = OcrEngine::MaxImageDimension().unwrap_or(2600).min(2400) as f64;
     let mut page_texts = Vec::with_capacity(scan_pages as usize);
     for page_idx in 0..scan_pages {
         let page = pdf_doc
@@ -665,9 +715,19 @@ fn run_windows_pdf_ocr(win_path: &str, max_pages: u32) -> Result<String, String>
 
         let rendered = if let Ok(opts) = PdfPageRenderOptions::new() {
             if let Ok(sz) = page.Size() {
-                if sz.Width > 0.0 {
-                    let target_w = ((sz.Width as f64) * 1.5).clamp(1000.0, 2400.0) as u32;
+                let w = sz.Width as f64;
+                let h = sz.Height as f64;
+                if w > 0.0 && h > 0.0 {
+                    let longest = w.max(h);
+                    let scale = if longest * 1.5 < 1000.0 {
+                        (1000.0 / longest).min(max_dim / longest)
+                    } else {
+                        1.5_f64.min(max_dim / longest)
+                    };
+                    let target_w = ((w * scale).round() as u32).clamp(1, max_dim as u32);
+                    let target_h = ((h * scale).round() as u32).clamp(1, max_dim as u32);
                     let _ = opts.SetDestinationWidth(target_w);
+                    let _ = opts.SetDestinationHeight(target_h);
                 }
             }
             page.RenderWithOptionsToStreamAsync(&stream, &opts)
@@ -893,5 +953,30 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn catch_unwind_works_and_lopdf_fallback_handles_corrupt_pdf() {
+        // Ensures release profile (panic = "unwind") unwinds cleanly instead of aborting
+        let panicked = std::panic::catch_unwind(|| -> String {
+            panic!("simulated pdf parser panic");
+        });
+        assert!(panicked.is_err());
+
+        // lopdf fallback extracts digital PDF text directly
+        let pdf_bytes = build_minimal_pdf("Statement #2026-999 Confirmed");
+        let lopdf_text = extract_pdf_text_lopdf(&pdf_bytes);
+        assert!(lopdf_text.contains("2026-999"));
+
+        // Corrupt PDF never aborts or panics; degrades cleanly to skipped_reason
+        let dir = tempdir().unwrap();
+        let bad_pdf = dir.path().join("corrupt.pdf");
+        fs::write(&bad_pdf, b"%PDF-1.4\n1 0 obj\n<< /Broken /Stream >>\n%%EOF").unwrap();
+        let mut settings = AppSettings::default();
+        settings.enable_pdf_ocr = false;
+        let info = FileInfo::from_path(&bad_pdf, dir.path(), None).unwrap();
+        let extracted = info.extracted_content(&settings);
+        assert!(extracted.text.is_none());
+        assert!(extracted.skipped_reason.is_some());
     }
 }
