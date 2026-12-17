@@ -1,6 +1,7 @@
 mod ai_generator;
 mod autostart;
 mod commands;
+mod dir_scanner;
 mod engine;
 mod models;
 mod nl_parser;
@@ -76,6 +77,8 @@ pub fn run() {
             commands::generate_rules_from_text,
             commands::analyze_sample_files,
             commands::list_ai_models,
+            commands::scan_directory_recommendations,
+            commands::recommend_rules_with_ai,
         ])
         .build(tauri::generate_context!())
         .expect("error while building Filo");

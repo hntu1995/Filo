@@ -664,3 +664,93 @@ fn stress_dry_run_vs_execute_parity_100_files() {
         }
     }
 }
+
+#[test]
+fn soak_dir_scanner_1500_files_and_repeated_scans() {
+    use crate::dir_scanner::scan_directory_recommendations;
+
+    let dir = tempdir().unwrap();
+    let soak_dir = dir.path().join("SoakFolder");
+    fs::create_dir_all(&soak_dir).unwrap();
+    let store = Storage::open_in_dir(dir.path().join("db")).unwrap();
+
+    for sub in ["SubA", "SubB", "SubC", "SubD", "SubE"] {
+        fs::create_dir_all(soak_dir.join(sub)).unwrap();
+    }
+
+    // 1,500+ real files across mixed types + 50 ignored .crdownload files + duplicates
+    for i in 0..400 {
+        fs::write(soak_dir.join(format!("invoice_2026_{:03}.pdf", i)), format!("PDF {}", i)).unwrap();
+    }
+    for i in 0..400 {
+        fs::write(soak_dir.join(format!("photo_{:03}.png", i)), format!("PNG {}", i)).unwrap();
+    }
+    for i in 0..300 {
+        fs::write(soak_dir.join(format!("archive_{:03}.zip", i)), b"PK\x03\x04zip").unwrap();
+    }
+    for i in 0..200 {
+        fs::write(
+            soak_dir.join(format!("Tài liệu Tiếng Việt {:03}.docx", i)),
+            format!("DOCX {}", i),
+        )
+        .unwrap();
+    }
+    for i in 0..200 {
+        fs::write(soak_dir.join(format!("clip_{:03}.mp4", i)), format!("MP4 {}", i)).unwrap();
+    }
+    for i in 0..50 {
+        fs::write(soak_dir.join(format!("partial_{:03}.crdownload", i)), b"tmp").unwrap();
+    }
+
+    let settings = AppSettings::default();
+    let path_str = soak_dir.to_string_lossy().to_string();
+
+    // 1. Bounded scan on >1,500 files must cap at 1,000, set truncated=true, and stay fast
+    let start = Instant::now();
+    let res = scan_directory_recommendations(&path_str, false, None, &[], &settings).unwrap();
+    let first_elapsed = start.elapsed();
+    assert!(res.summary.truncated, "expected truncated=true for >1000 files");
+    assert_eq!(res.summary.total_files, 1000);
+    assert!(
+        !res.recommendations.is_empty(),
+        "expected heuristic recommendations on 1500-file folder"
+    );
+    assert!(
+        first_elapsed.as_secs_f64() < 5.0,
+        "1500-file bounded scan took too long: {:?}",
+        first_elapsed
+    );
+
+    // 2. Soak loop: 15 consecutive scans to verify determinism and no resource leaks
+    let soak_start = Instant::now();
+    for _ in 0..15 {
+        let iter_res = scan_directory_recommendations(&path_str, false, None, &[], &settings).unwrap();
+        assert_eq!(iter_res.summary.total_files, 1000);
+        assert_eq!(iter_res.recommendations.len(), res.recommendations.len());
+    }
+    let soak_elapsed = soak_start.elapsed();
+    assert!(
+        soak_elapsed.as_secs_f64() < 15.0,
+        "15-iteration soak scan took too long: {:?}",
+        soak_elapsed
+    );
+
+    // 3. End-to-end execution of recommended rules + zero errors
+    let recommended_rules: Vec<Rule> = res.recommendations.into_iter().map(|r| r.rule).collect();
+    let folder = WatchedFolder {
+        id: "soak".into(),
+        name: "SoakFolder".into(),
+        path: path_str,
+        enabled: true,
+        recursive: false,
+        max_depth: 1,
+        rules: recommended_rules,
+    };
+    let run_summary = run_folder_pass(&folder, &settings, &store, None);
+    assert_eq!(run_summary.errors, 0);
+    assert!(run_summary.actions_executed > 0);
+    println!(
+        "[SOAK] 1500-file bounded scan: {:?} | 15x soak loop: {:?} | executed {} actions with 0 errors",
+        first_elapsed, soak_elapsed, run_summary.actions_executed
+    );
+}

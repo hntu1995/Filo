@@ -358,3 +358,55 @@ export interface AiModelOption {
   id: string;
   displayName: string;
 }
+
+export interface KindCount {
+  kind: FileKind;
+  count: number;
+  bytes: number;
+}
+
+export interface ExtensionCount {
+  extension: string;
+  count: number;
+  bytes: number;
+}
+
+export interface DomainCount {
+  domain: string;
+  count: number;
+}
+
+export interface TokenCount {
+  token: string;
+  count: number;
+}
+
+export interface DirScanSummary {
+  folderPath: string;
+  totalFiles: number;
+  totalDirs: number;
+  totalBytes: number;
+  truncated: boolean;
+  kindCounts: KindCount[];
+  topExtensions: ExtensionCount[];
+  topDomains: DomainCount[];
+  recurringTokens: TokenCount[];
+}
+
+export interface RuleRecommendation {
+  id: string;
+  title: string;
+  reason: string;
+  category: string;
+  source: 'heuristic' | 'ai';
+  matchedCount: number;
+  matchedBytes: number;
+  sampleFiles: string[];
+  alreadyCovered: boolean;
+  rule: Rule;
+}
+
+export interface DirScanResult {
+  summary: DirScanSummary;
+  recommendations: RuleRecommendation[];
+}

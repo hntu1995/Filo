@@ -18,6 +18,7 @@ import { basename, cloneRuleWithNewIds, createBlankRule, uid } from './utils/rul
 import { ActivityDrawer } from './components/ActivityDrawer';
 import { FolderSidebar } from './components/FolderSidebar';
 import { PreviewModal } from './components/PreviewModal';
+import { RecommendationsModal } from './components/RecommendationsModal';
 import { RuleEditor } from './components/RuleEditor';
 import { RuleGeneratorModal } from './components/RuleGeneratorModal';
 import { RuleList } from './components/RuleList';
@@ -36,6 +37,7 @@ export function App() {
 
   const [previewFolderId, setPreviewFolderId] = useState<string | null>(null);
   const [showGenerator, setShowGenerator] = useState(false);
+  const [showRecommendations, setShowRecommendations] = useState(false);
   const [showActivity, setShowActivity] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [saveState, setSaveState] = useState<'saved' | 'saving' | 'error'>('saved');
@@ -431,6 +433,7 @@ export function App() {
           onUpdateFolder={(updated) => updateFolder(updated, true)}
           onAddBlankRule={handleAddBlankRule}
           onOpenGenerator={() => setShowGenerator(true)}
+          onOpenRecommendations={() => setShowRecommendations(true)}
           onAddTemplateRule={handleAddTemplateRule}
           onDuplicateRule={handleDuplicateRule}
           onDeleteRule={handleDeleteRule}
@@ -463,6 +466,56 @@ export function App() {
           onAcceptRules={handleAcceptGeneratedRules}
           onOpenSettings={() => setShowSettings(true)}
           onClose={() => setShowGenerator(false)}
+        />
+      )}
+
+      {showRecommendations && (
+        <RecommendationsModal
+          initialFolder={selectedFolder}
+          watchedFolders={config.folders}
+          aiSettings={config.settings.ai ?? { provider: 'none', apiKey: '', baseUrl: '', model: '' }}
+          onWatchFolder={(folderPath) => {
+            const exists = config.folders.some(
+              (f) => f.path.toLowerCase() === folderPath.toLowerCase()
+            );
+            if (!exists) {
+              addFolderByPath(folderPath, basename(folderPath));
+            }
+          }}
+          onAddRulesToFolder={(folderPath, newRules) => {
+            if (!config || newRules.length === 0) return;
+            const existing = config.folders.find(
+              (f) => f.path.toLowerCase() === folderPath.toLowerCase()
+            );
+            if (existing) {
+              const updated: WatchedFolder = {
+                ...existing,
+                rules: [...existing.rules, ...newRules],
+              };
+              updateFolder(updated, true);
+              setSelectedFolderId(existing.id);
+              setSelectedRuleId(newRules[0].id);
+            } else {
+              const created: WatchedFolder = {
+                id: uid(),
+                name: basename(folderPath),
+                path: folderPath,
+                enabled: true,
+                recursive: false,
+                maxDepth: 1,
+                rules: newRules,
+              };
+              const next: AppConfig = {
+                ...config,
+                folders: [...config.folders, created],
+              };
+              persistConfig(next, true);
+              setSelectedFolderId(created.id);
+              setSelectedRuleId(newRules[0].id);
+            }
+            notify(translateKey(lang, 'rec.addedToast', { count: newRules.length }));
+          }}
+          onClose={() => setShowRecommendations(false)}
         />
       )}
 

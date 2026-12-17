@@ -6,6 +6,7 @@ import {
   GripVertical,
   Layers,
   Plus,
+  ScanSearch,
   Sparkles,
   Trash2,
   Wand2,
@@ -23,6 +24,7 @@ interface RuleListProps {
   onUpdateFolder: (updated: WatchedFolder) => void;
   onAddBlankRule: () => void;
   onOpenGenerator: () => void;
+  onOpenRecommendations: () => void;
   onAddTemplateRule: (template: RuleTemplate) => void;
   onDuplicateRule: (ruleId: string) => void;
   onDeleteRule: (ruleId: string) => void;
@@ -38,6 +40,7 @@ export function RuleList({
   onUpdateFolder,
   onAddBlankRule,
   onOpenGenerator,
+  onOpenRecommendations,
   onAddTemplateRule,
   onDuplicateRule,
   onDeleteRule,
@@ -68,6 +71,14 @@ export function RuleList({
       <div className="pane-header">
         <span className="pane-title">{t('rules.title')} ({folder.rules.length})</span>
         <div style={{ display: 'flex', gap: 5 }}>
+          <button
+            className="btn btn-sm"
+            onClick={onOpenRecommendations}
+            title={t('rules.scanRecommendTitle')}
+          >
+            <ScanSearch size={13} />
+            {t('rules.scanRecommend')}
+          </button>
           <button
             className="btn btn-teal btn-sm"
             onClick={onOpenGenerator}

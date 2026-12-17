@@ -6,12 +6,17 @@ use tauri::{AppHandle, Emitter, State};
 
 use crate::ai_generator::{generate_with_ai, list_available_models};
 use crate::autostart::set_autostart;
+use crate::dir_scanner::{
+    recommend_rules_with_ai as run_ai_recommendations,
+    scan_directory_recommendations as run_dir_scan_recommendations,
+};
 use crate::engine::executor::evaluate_folder_rules_for_file;
 use crate::engine::file_info::FileInfo;
 use crate::models::{
-    ActivityEntry, AiModelOption, AiProvider, AiSettings, AppConfig, AppSettings, EngineStatus,
-    FilePreviewResult, GeneratedRulesResult, Rule, RuleTemplate, RunSummary, SampleFilesSummary,
-    SuggestedFolder, WatchedFolder,
+    ActivityEntry, AiModelOption, AiProvider, AiSettings, AppConfig, AppSettings, DirScanResult,
+    DirScanSummary, EngineStatus, FilePreviewResult, GeneratedRulesResult, Rule,
+    RuleRecommendation, RuleTemplate, RunSummary, SampleFilesSummary, SuggestedFolder,
+    WatchedFolder,
 };
 use crate::nl_parser::parse_plain_english;
 use crate::sample_analyzer::{analyze_sample_files as run_sample_analysis, verify_generated_rules};
@@ -584,4 +589,51 @@ pub async fn list_ai_models(ai: AiSettings) -> Result<Vec<AiModelOption>, String
     tauri::async_runtime::spawn_blocking(move || list_available_models(&ai))
         .await
         .map_err(|e| format!("Failed to list AI models: {}", e))?
+}
+
+#[tauri::command]
+pub async fn scan_directory_recommendations(
+    folder_path: String,
+    recursive: bool,
+    max_depth: Option<u32>,
+    existing_rules: Vec<Rule>,
+    state: State<'_, AppState>,
+) -> Result<DirScanResult, String> {
+    let settings = state
+        .config
+        .lock()
+        .map(|c| c.settings.clone())
+        .map_err(|_| "Config mutex poisoned".to_string())?;
+
+    tauri::async_runtime::spawn_blocking(move || {
+        run_dir_scan_recommendations(
+            &folder_path,
+            recursive,
+            max_depth,
+            &existing_rules,
+            &settings,
+        )
+    })
+    .await
+    .map_err(|e| format!("Directory scan task failed: {}", e))?
+}
+
+#[tauri::command]
+pub async fn recommend_rules_with_ai(
+    folder_path: String,
+    summary: DirScanSummary,
+    existing_rules: Vec<Rule>,
+    state: State<'_, AppState>,
+) -> Result<Vec<RuleRecommendation>, String> {
+    let settings = state
+        .config
+        .lock()
+        .map(|c| c.settings.clone())
+        .map_err(|_| "Config mutex poisoned".to_string())?;
+
+    tauri::async_runtime::spawn_blocking(move || {
+        run_ai_recommendations(&folder_path, &summary, &existing_rules, &settings)
+    })
+    .await
+    .map_err(|e| format!("AI recommendation task failed: {}", e))?
 }

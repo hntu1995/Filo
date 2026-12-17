@@ -8,10 +8,13 @@ import type {
   AiSettings,
   AppConfig,
   AppSettings,
+  DirScanResult,
+  DirScanSummary,
   EngineStatus,
   FilePreviewResult,
   GeneratedRulesResult,
   Rule,
+  RuleRecommendation,
   RuleTemplate,
   RunSummary,
   SampleFilesSummary,
@@ -89,6 +92,32 @@ export const api = {
       : demoApi.analyzeSampleFiles(folderPath, filePaths),
   listAiModels: (ai: AiSettings) =>
     isTauriRuntime() ? invoke<AiModelOption[]>('list_ai_models', { ai }) : demoApi.listAiModels(ai),
+  scanDirectoryRecommendations: (
+    folderPath: string,
+    recursive: boolean,
+    maxDepth: number | undefined,
+    existingRules: Rule[]
+  ) =>
+    isTauriRuntime()
+      ? invoke<DirScanResult>('scan_directory_recommendations', {
+          folderPath,
+          recursive,
+          maxDepth: maxDepth ?? null,
+          existingRules,
+        })
+      : demoApi.scanDirectoryRecommendations(folderPath, existingRules),
+  recommendRulesWithAi: (
+    folderPath: string,
+    summary: DirScanSummary,
+    existingRules: Rule[]
+  ) =>
+    isTauriRuntime()
+      ? invoke<RuleRecommendation[]>('recommend_rules_with_ai', {
+          folderPath,
+          summary,
+          existingRules,
+        })
+      : demoApi.recommendRulesWithAi(folderPath, summary, existingRules),
 
   pickFolder: async (title = 'Select Folder'): Promise<string | null> => {
     if (!isTauriRuntime()) return demoApi.pickFolder();

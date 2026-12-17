@@ -576,3 +576,69 @@ pub struct AiModelOption {
     pub id: String,
     pub display_name: String,
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct KindCount {
+    pub kind: FileKind,
+    pub count: usize,
+    pub bytes: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExtensionCount {
+    pub extension: String,
+    pub count: usize,
+    pub bytes: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DomainCount {
+    pub domain: String,
+    pub count: usize,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TokenCount {
+    pub token: String,
+    pub count: usize,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DirScanSummary {
+    pub folder_path: String,
+    pub total_files: usize,
+    pub total_dirs: usize,
+    pub total_bytes: u64,
+    pub truncated: bool,
+    pub kind_counts: Vec<KindCount>,
+    pub top_extensions: Vec<ExtensionCount>,
+    pub top_domains: Vec<DomainCount>,
+    pub recurring_tokens: Vec<TokenCount>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RuleRecommendation {
+    pub id: String,
+    pub title: String,
+    pub reason: String,
+    pub category: String,
+    pub source: String,
+    pub matched_count: usize,
+    pub matched_bytes: u64,
+    pub sample_files: Vec<String>,
+    pub already_covered: bool,
+    pub rule: Rule,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DirScanResult {
+    pub summary: DirScanSummary,
+    pub recommendations: Vec<RuleRecommendation>,
+}

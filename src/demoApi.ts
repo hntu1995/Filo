@@ -6,10 +6,13 @@ import type {
   AppSettings,
   ConditionEvalResult,
   ConditionNode,
+  DirScanResult,
+  DirScanSummary,
   EngineStatus,
   FilePreviewResult,
   GeneratedRulesResult,
   Rule,
+  RuleRecommendation,
   RuleTemplate,
   RunSummary,
   SampleFilesSummary,
@@ -614,6 +617,89 @@ export const demoApi = {
     commonTokens: ['invoice', '2026'],
   }),
   listAiModels: async (_ai: AiSettings): Promise<AiModelOption[]> => [],
+  scanDirectoryRecommendations: async (
+    folderPath: string,
+    existingRules: Rule[]
+  ): Promise<DirScanResult> => {
+    const hasArchiveRule = existingRules.some((r) =>
+      r.conditions.some((c) => c.nodeType === 'condition' && c.field === 'kind' && c.value.kind === 'archive')
+    );
+    return {
+      summary: {
+        folderPath,
+        totalFiles: 28,
+        totalDirs: 3,
+        totalBytes: 486_500_000,
+        truncated: false,
+        kindCounts: [
+          { kind: 'document', count: 10, bytes: 24_000_000 },
+          { kind: 'image', count: 8, bytes: 32_000_000 },
+          { kind: 'installer', count: 5, bytes: 310_000_000 },
+          { kind: 'archive', count: 5, bytes: 120_500_000 },
+        ],
+        topExtensions: [
+          { extension: 'pdf', count: 8, bytes: 21_000_000 },
+          { extension: 'png', count: 8, bytes: 32_000_000 },
+          { extension: 'exe', count: 5, bytes: 310_000_000 },
+          { extension: 'zip', count: 5, bytes: 120_500_000 },
+        ],
+        topDomains: [{ domain: 'github.com', count: 4 }],
+        recurringTokens: [{ token: 'invoice', count: 5 }],
+      },
+      recommendations: [
+        {
+          id: 'demo-rec-installers',
+          title: 'Recycle Old Installers (7+ Days)',
+          reason: 'Found 5 installers not opened in the last 7 days (295.6 MB)',
+          category: 'Cleanup',
+          source: 'heuristic',
+          matchedCount: 5,
+          matchedBytes: 310_000_000,
+          sampleFiles: ['setup-v2.exe', 'node-installer.msi', 'chrome_setup.exe'],
+          alreadyCovered: false,
+          rule: {
+            id: 'rec-rule-1',
+            name: 'Recycle Old Installers (7+ Days)',
+            enabled: true,
+            color: 'rose',
+            matchMode: 'all',
+            conditions: [
+              { nodeType: 'condition', id: 'c1', field: 'kind', operator: 'is', value: { kind: 'installer' }, caseSensitive: false },
+              { nodeType: 'condition', id: 'c2', field: 'dateAccessed', operator: 'notInLast', value: { durationAmount: 7, durationUnit: 'days' }, caseSensitive: false },
+            ],
+            actions: [{ type: 'trash', id: 'a1' }],
+          },
+        },
+        {
+          id: 'demo-rec-archives',
+          title: 'Group Archives',
+          reason: 'Found 5 compressed archives (114.9 MB)',
+          category: 'Archives',
+          source: 'heuristic',
+          matchedCount: 5,
+          matchedBytes: 120_500_000,
+          sampleFiles: ['release-bundle.zip', 'assets-pack.zip'],
+          alreadyCovered: hasArchiveRule,
+          rule: {
+            id: 'rec-rule-2',
+            name: 'Group Archives',
+            enabled: true,
+            color: 'violet',
+            matchMode: 'all',
+            conditions: [
+              { nodeType: 'condition', id: 'c3', field: 'kind', operator: 'is', value: { kind: 'archive' }, caseSensitive: false },
+            ],
+            actions: [{ type: 'sortIntoSubfolder', id: 'a2', pattern: 'Archives', conflictPolicy: 'autoRename' }],
+          },
+        },
+      ],
+    };
+  },
+  recommendRulesWithAi: async (
+    _folderPath: string,
+    _summary: DirScanSummary,
+    _existingRules: Rule[]
+  ): Promise<RuleRecommendation[]> => [],
   pickFolder: async (): Promise<string | null> => null,
   pickFile: async (): Promise<string | null> => DEMO_SAMPLE_FILES[0],
   pickFiles: async (): Promise<string[]> => [],
